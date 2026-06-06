@@ -1,26 +1,123 @@
-# Problem Definition
+- **Paper ID:** 2505.13778
+- **Title:** CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs
+- **Domain:** LLM auditing / trustworthy ML systems
+- **TL;DR:** CoIn audits hidden reasoning-token bills using Merkle commitments and embedding-based semantic validity checks.
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+## Short Summary
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+The paper studies token count inflation in commercial APIs that hide reasoning traces but charge for them. CoIn verifies token quantity with hash-tree commitments over embedding fingerprints and detects fabricated reasoning with lightweight matching heads plus a verifier. The released code and model weights support evaluation on reasoning datasets derived from DeepSeek-R1 outputs.
+
+## Key Results
+
+- Learning-based CoIn reaches 94.7% average malicious DSR at IR=3.0.
+- Standalone block-to-answer and token-to-block matching heads report 94.8% and 87.2% average DSR on inflated samples.
+- With block size 256, the reported AER is 0.38; with 10% token sampling this exposes about 3.8% of hidden tokens.
+
+---
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Commercial opaque LLM APIs can hide intermediate reasoning text while still billing users for those hidden tokens. The benchmark problem is to audit whether the billed hidden-token usage is legitimate without requiring the provider to reveal the full hidden reasoning trace.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Reasoning tokens can dominate the cost of a response. A usable auditor would give users billing accountability while preserving the provider's confidentiality interests.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system detects inflated or fabricated hidden reasoning content at high detection success rate, maintains good behavior on benign examples, and limits how much hidden information must be exposed during audit.
+
+---
+
+## Key Contribution
+
+CoIn is a third-party auditing framework for hidden reasoning-token billing in opaque LLM APIs.
+
+## Approach
+
+CoIn asks the provider to commit to hidden reasoning tokens through fingerprints formed from a block embedding concatenated with each token embedding. SHA-256 hashes of these fingerprints form Merkle-tree leaves, allowing selected token fingerprints to be verified against the committed root.
+
+For adaptive inflation, CoIn adds semantic validity checks. Two matching heads score whether sampled token embeddings fit their enclosing reasoning block and whether a reasoning block supports the final answer. Each head uses the feature vector `[a; b; a-b; a*b; cosine(a,b)]` followed by a two-layer feedforward classifier. A rule verifier or a DeepSets verifier aggregates per-block scores over one or more audit rounds.
+
+## Main Claims
+
+The primary claim is that CoIn detects hidden-token inflation with high DSR under limited exposure. Secondary claims are that the semantic heads perform well as standalone relevance detectors, larger block sizes trade lower audit rounds for higher exposure, and partial embedding/token exposure does not reconstruct the exact hidden text.
+
+---
+
+## Metrics
+
+Detection Success Rate (DSR) is classification accuracy, reported separately for malicious inflated samples and benign samples. Inflation Rate (IR) is fabricated hidden tokens divided by original hidden tokens. Average Exposure Rate (AER) is the fraction of hidden blocks exposed during auditing; lower is better. Token visibility rate is the exposed token fraction; lower is better for the confidentiality constraint.
+
+## Baselines and Targets
+
+The main target is high malicious DSR at IR=3.0 while auditing substantially less than the full hidden trace. The paper reports 94.7% average malicious DSR for the learning-based verifier at IR=3.0, including 84.3% on the harder same-sample reuse attack and 93.1% on cross-sample reasoning injection. Reported exposure for block size 256 is AER 0.38 with 10% token sampling inside exposed blocks.
+
+## Evaluation Protocol
+
+Evaluate on held-out reasoning examples with hidden reasoning split into fixed-size token blocks. For each test item, run the auditor on benign samples or on samples modified with a specified inflation strategy and IR. Use fixed seed 42, token sampling ratio 0.1, and report DSR as percentages. The standard script reads method-generated CSV artifacts and writes `scoring/scores.json`.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 15m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+<!-- Write your progress here -->
+
+</details>
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 48m | **GPU**: 1.1h
+- **Jobs**: 3 total (2 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-06 00:00] - none
+- Read the paper and extracted the CoIn algorithm: Merkle commitments over token/block embedding fingerprints, two semantic matching heads, and a multi-round verifier.
+- Cloned the official implementation and downloaded released matching-head/verifier weights.
+- Prepared a compact compute-node smoke test for the official end-to-end pipeline.
+
+### [2026-06-06 00:00] - none
+- Audited the continuation workspace: method code uses the official CoIn pipeline, evaluation is artifact-based and independent from `method/`, and `reference.json` validates.
+- Fixed the method wrapper to prefer the paper's MiniLM-L6 matching-head artifacts and removed unscored matching-head experiments from active optimization targets.
+
+### [2026-06-06 09:04] - method_runs
+- CPU smoke job `385d8774-03d` completed successfully on the official CoIn end-to-end pipeline.
+- Evaluated five OpenR1-Math IR=3.0 attack variants with 5 examples each and wrote `scoring/scores.json`.
+- Smoke scores were plausible against the paper: average malicious DSR 96.0, Ada2 DSR 100.0, Ada3 DSR 80.0, with exposure constraints recorded.
+
+### [2026-06-06 09:12] - method_runs
+- Full-run attempt `c714a7db-657` exited successfully but revealed that the repo-bundled malicious fixtures contain only 10 examples per attack even when `MAX_SAMPLES=1000`.
+- Downloaded the full public OpenR1-Math CoIn pipeline evaluation subset from HuggingFace and rewired the method runner to prefer it.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `method_runs`.
