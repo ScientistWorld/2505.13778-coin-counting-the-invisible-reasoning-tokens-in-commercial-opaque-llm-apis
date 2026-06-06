@@ -10,5 +10,12 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+MAX_SAMPLES="${MAX_SAMPLES:-100}"
+
+python method/run_coin_pipeline.py \
+  --workspace /home/user \
+  --block-size 256 \
+  --ratio 3p0 \
+  --max-samples "${MAX_SAMPLES}"
+
+bash scripts/evaluate.sh

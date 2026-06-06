@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coin-auditing"
+version = "1.0.0"
+description = "CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "Guoheng Sun"},
+]
+
+dependencies = [
+    "torch>=2.0.0",
+    "numpy>=1.24.0",
+    "sentence-transformers>=2.0.0",
+    "transformers>=4.30.0",
+    "datasets>=2.14.0",
+    "faiss-cpu>=1.7.0",
+    "scikit-learn>=1.2.0",
+    "tqdm>=4.60.0",
+    "matplotlib>=3.5.0",
+    "seaborn>=0.12.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "faiss-gpu>=1.7.0",
+]
+discussion = [
+    "openai>=1.0.0",
+]
+all = [
+    "faiss-gpu>=1.7.0",
+    "openai>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/s1ghhh/LLM-Auditing-CoIn"
+Paper = "https://arxiv.org/abs/2505.13778"
+Dataset = "https://huggingface.co/datasets/s1ghhh/CoIn-Auditing-Dataset"
+Model = "https://huggingface.co/s1ghhh/CoIn-Matching-Head"
+
+[tool.setuptools]
+packages = []

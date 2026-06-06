@@ -17,4 +17,15 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+mkdir -p outputs/baseline
+python - <<'PY'
+import json
+from pathlib import Path
+
+out = {
+    "note": "Majority baseline for malicious-only IR=3.0 files would always predict malicious. "
+            "It is not written to scores.json because the primary benchmark evaluates the "
+            "paper's CoIn method artifacts."
+}
+Path("outputs/baseline/README.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+PY

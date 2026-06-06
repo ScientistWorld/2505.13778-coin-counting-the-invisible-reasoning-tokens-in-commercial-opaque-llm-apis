@@ -1,17 +1,11 @@
-# Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Commercial opaque LLM APIs can hide intermediate reasoning text while still billing users for those hidden tokens. The benchmark problem is to audit whether the billed hidden-token usage is legitimate without requiring the provider to reveal the full hidden reasoning trace.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Reasoning tokens can dominate the cost of a response. A usable auditor would give users billing accountability while preserving the provider's confidentiality interests.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system detects inflated or fabricated hidden reasoning content at high detection success rate, maintains good behavior on benign examples, and limits how much hidden information must be exposed during audit.

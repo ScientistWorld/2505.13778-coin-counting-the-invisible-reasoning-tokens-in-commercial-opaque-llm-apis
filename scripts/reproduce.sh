@@ -18,7 +18,4 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+MAX_SAMPLES="${MAX_SAMPLES:-1000}" bash scripts/method.sh

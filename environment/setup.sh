@@ -16,4 +16,12 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  "torch>=2.0.0" \
+  "numpy>=1.24.0" \
+  sentence-transformers==4.0.2 \
+  transformers==4.51.3 \
+  datasets==3.5.0 \
+  faiss-cpu==1.10.0 \
+  scikit-learn==1.6.1 \
+  "tqdm>=4.60.0"

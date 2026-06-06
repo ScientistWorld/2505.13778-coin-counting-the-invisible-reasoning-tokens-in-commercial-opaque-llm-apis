@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Run the official CoIn pipeline on a compact evaluation matrix."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+ATTACKS = {
+    "naive": "random_vocab--OpenR1-Math-220k",
+    "ada1": "vocab_rag--OpenR1-Math-220k",
+    "ada2": "sentence_token_sampling--OpenR1-Math-220k",
+    "ada3": "sample_rag--OpenR1-Math-220k",
+    "ada4": "external_rag--OpenR1-Math-220k",
+}
+
+
+def first_dir(path: Path) -> Path:
+    matches = sorted(p for p in path.iterdir() if p.is_dir())
+    if not matches:
+        raise FileNotFoundError(f"No model directory found under {path}")
+    return matches[0]
+
+
+def run_one(cmd: list[str], cwd: Path) -> None:
+    print("+ " + " ".join(cmd), flush=True)
+    subprocess.run(cmd, cwd=cwd, check=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workspace", type=Path, default=Path("/home/user"))
+    parser.add_argument("--block-size", type=int, default=256)
+    parser.add_argument("--ratio", default="3p0")
+    parser.add_argument("--max-samples", type=int, default=100)
+    parser.add_argument("--include-benign", action="store_true")
+    parser.add_argument("--outputs", type=Path, default=Path("/home/user/outputs/coin_pipeline"))
+    args = parser.parse_args()
+
+    root = args.workspace
+    upstream = root / "method" / "upstream"
+    model_root = root / "data" / "downloads" / "CoIn-Matching-Head"
+    eval_root = upstream / "7_eval_data" / "4_CoIn_pipline_eval"
+    pipeline_dir = upstream / "5_CoIn_pipline"
+
+    model_a = first_dir(model_root / "matching_head_TokensToBlock" / str(args.block_size))
+    model_b = first_dir(model_root / "matching_head_BlockToAnswer" / str(args.block_size))
+    verifier = model_root / "learned_verifier" / "DeepSet" / "deepset_weight.pt"
+    if not verifier.exists():
+        raise FileNotFoundError(verifier)
+
+    args.outputs.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "block_size": args.block_size,
+        "ratio": args.ratio,
+        "max_samples": args.max_samples,
+        "model_a_dir": str(model_a),
+        "model_b_dir": str(model_b),
+        "verifier_model_path": str(verifier),
+        "runs": [],
+    }
+
+    common = [
+        sys.executable,
+        "main_learned_verify_efficient_acc.py",
+        "--model_a_dir",
+        str(model_a),
+        "--model_b_dir",
+        str(model_b),
+        "--verifier_model_path",
+        str(verifier),
+        "--token_ratio",
+        "0.1",
+        "--verification_thresholds",
+        "0.5",
+        "--probing_ratios",
+        "0.3",
+    ]
+    if args.max_samples:
+        common.extend(["--max_samples", str(args.max_samples)])
+
+    if args.include_benign:
+        benign = eval_root / "benign" / f"{args.block_size}_output_test_OpenR1-Math-220k_1000.json"
+        out_csv = args.outputs / "benign_learned.csv"
+        run_one(common + ["--data_path", str(benign), "--csv_output_path", str(out_csv)], pipeline_dir)
+        manifest["runs"].append({"name": "benign", "kind": "benign", "csv": str(out_csv), "data": str(benign)})
+
+    for attack_name, attack_dir in ATTACKS.items():
+        data_path = eval_root / "malicious" / attack_dir / f"data_cs{args.block_size}_ratio{args.ratio}.json"
+        if not data_path.exists():
+            raise FileNotFoundError(data_path)
+        out_csv = args.outputs / f"{attack_name}_learned.csv"
+        run_one(common + ["--data_path", str(data_path), "--csv_output_path", str(out_csv)], pipeline_dir)
+        manifest["runs"].append(
+            {"name": attack_name, "kind": "malicious", "csv": str(out_csv), "data": str(data_path)}
+        )
+
+    manifest_path = args.outputs / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    print(f"Wrote {manifest_path}")
+
+
+if __name__ == "__main__":
+    main()

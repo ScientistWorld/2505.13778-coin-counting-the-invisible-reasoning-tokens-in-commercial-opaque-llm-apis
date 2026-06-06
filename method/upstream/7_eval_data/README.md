@@ -1,0 +1,1 @@
+Due to file size limitations, we only present the OpenR1-Math-220k dataset under different inflation rates. This dataset is directly used to evaluate the performance of the CoIn Pipeline. We will release all datasets used for training and evaluation after the paper is accepted to ensure full reproducibility of the results.
