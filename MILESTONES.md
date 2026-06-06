@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -12,5 +12,10 @@
 ### [2026-06-06 00:00] - none
 - Audited the continuation workspace: method code uses the official CoIn pipeline, evaluation is artifact-based and independent from `method/`, and `reference.json` validates.
 - Fixed the method wrapper to prefer the paper's MiniLM-L6 matching-head artifacts and removed unscored matching-head experiments from active optimization targets.
+
+### [2026-06-06 09:04] - method_runs
+- CPU smoke job `385d8774-03d` completed successfully on the official CoIn end-to-end pipeline.
+- Evaluated five OpenR1-Math IR=3.0 attack variants with 5 examples each and wrote `scoring/scores.json`.
+- Smoke scores were plausible against the paper: average malicious DSR 96.0, Ada2 DSR 100.0, Ada3 DSR 80.0, with exposure constraints recorded.
 
 ## Stop Justification

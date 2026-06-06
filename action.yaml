@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 0
-test: true
-milestone: none
-notes: "CPU smoke test for the official CoIn end-to-end pipeline on 5 OpenR1-Math IR=3.0 samples per attack; validates method artifacts and scoring."
+gpus: 1
+test: false
+milestone: method_runs
+notes: "Full 1,000-sample OpenR1-Math IR=3.0 run across all five CoIn attack variants to test the core claim."

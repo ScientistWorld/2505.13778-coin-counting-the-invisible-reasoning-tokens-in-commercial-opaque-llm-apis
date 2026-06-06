@@ -2,15 +2,15 @@
 
 ## What Works
 
-Read the paper and cloned the official CoIn implementation into `method/upstream`. Downloaded the released pretrained CoIn matching heads and verifier weights into `data/downloads/CoIn-Matching-Head`. Added a compact end-to-end wrapper that runs the official learning-based CoIn verifier on the released OpenR1-Math IR=3.0 attack files.
+Read the paper and cloned the official CoIn implementation into `method/upstream`. Downloaded the released pretrained CoIn matching heads and verifier weights into `data/downloads/CoIn-Matching-Head`. Added a compact end-to-end wrapper that runs the official learning-based CoIn verifier on the released OpenR1-Math IR=3.0 attack files. A CPU smoke job has executed this pipeline successfully end to end.
 
 ## Results
 
-No compute-node results yet. The next submitted job will run a 5-sample smoke test across the five attack variants and write `scoring/scores.json`.
+Smoke job `385d8774-03d` ran 5 examples for each of the five malicious attack variants. The generated `scoring/scores.json` reports average malicious DSR 96.0, Ada2 DSR 100.0, Ada3 DSR 80.0, embedding exposure rate 0.3, token visibility rate 0.03, and block size 256. These tiny-sample values establish that the official algorithm and evaluator run, but they are not yet sufficient for the core claim.
 
 ## Remaining
 
-Run the smoke test to establish `method_runs`, then increase to the full 1,000-sample OpenR1-Math evaluation for the `core_claim`. Expand later to standalone matching-head tables if budget allows.
+Run the full 1,000-sample OpenR1-Math evaluation for the `core_claim`. Expand later to standalone matching-head tables if budget allows.
 
 ## Issues
 
