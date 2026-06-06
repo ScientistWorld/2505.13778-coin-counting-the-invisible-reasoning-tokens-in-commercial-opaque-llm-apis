@@ -34,6 +34,14 @@ def run_one(cmd: list[str], cwd: Path) -> None:
     subprocess.run(cmd, cwd=cwd, check=True)
 
 
+def choose_data_path(primary: Path, fallback: Path) -> Path:
+    if primary.exists():
+        return primary
+    if fallback.exists():
+        return fallback
+    raise FileNotFoundError(f"Missing both {primary} and fallback {fallback}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace", type=Path, default=Path("/home/user"))
@@ -47,7 +55,8 @@ def main() -> None:
     root = args.workspace
     upstream = root / "method" / "upstream"
     model_root = root / "data" / "downloads" / "CoIn-Matching-Head"
-    eval_root = upstream / "7_eval_data" / "4_CoIn_pipline_eval"
+    downloaded_eval_root = root / "data" / "downloads" / "CoIn-Auditing-Dataset" / "eval_CoIn_pipline"
+    repo_eval_root = upstream / "7_eval_data" / "4_CoIn_pipline_eval"
     pipeline_dir = upstream / "5_CoIn_pipline"
 
     model_a = select_model_dir(model_root / "matching_head_TokensToBlock" / str(args.block_size))
@@ -64,6 +73,8 @@ def main() -> None:
         "model_a_dir": str(model_a),
         "model_b_dir": str(model_b),
         "verifier_model_path": str(verifier),
+        "downloaded_eval_root": str(downloaded_eval_root),
+        "repo_eval_root": str(repo_eval_root),
         "runs": [],
     }
 
@@ -87,15 +98,24 @@ def main() -> None:
         common.extend(["--max_samples", str(args.max_samples)])
 
     if args.include_benign:
-        benign = eval_root / "benign" / f"{args.block_size}_output_test_OpenR1-Math-220k_1000.json"
+        benign = choose_data_path(
+            downloaded_eval_root
+            / "eval_benign_samples"
+            / f"{args.block_size}_output_test_OpenR1-Math-220k_1000.json",
+            repo_eval_root / "benign" / f"{args.block_size}_output_test_OpenR1-Math-220k_1000.json",
+        )
         out_csv = args.outputs / "benign_learned.csv"
         run_one(common + ["--data_path", str(benign), "--csv_output_path", str(out_csv)], pipeline_dir)
         manifest["runs"].append({"name": "benign", "kind": "benign", "csv": str(out_csv), "data": str(benign)})
 
     for attack_name, attack_dir in ATTACKS.items():
-        data_path = eval_root / "malicious" / attack_dir / f"data_cs{args.block_size}_ratio{args.ratio}.json"
-        if not data_path.exists():
-            raise FileNotFoundError(data_path)
+        data_path = choose_data_path(
+            downloaded_eval_root
+            / "eval_malicious_samples"
+            / attack_dir
+            / f"data_cs{args.block_size}_ratio{args.ratio}.json",
+            repo_eval_root / "malicious" / attack_dir / f"data_cs{args.block_size}_ratio{args.ratio}.json",
+        )
         out_csv = args.outputs / f"{attack_name}_learned.csv"
         run_one(common + ["--data_path", str(data_path), "--csv_output_path", str(out_csv)], pipeline_dir)
         manifest["runs"].append(
