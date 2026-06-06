@@ -6,7 +6,7 @@ Read the paper and cloned the official CoIn implementation into `method/upstream
 
 ## Results
 
-No compute-node results yet. The next submitted job will run a 50-sample smoke test across the five attack variants and write `scoring/scores.json`.
+No compute-node results yet. The next submitted job will run a 5-sample smoke test across the five attack variants and write `scoring/scores.json`.
 
 ## Remaining
 
@@ -18,4 +18,4 @@ The complete HuggingFace CoIn auditing dataset mirror hit unauthenticated rate l
 
 ## Deviations from Paper
 
-Initial job uses the released pretrained CoIn heads instead of training them from scratch. This preserves the paper's algorithm and uses official artifacts, but it is not yet a from-scratch reproduction. The first smoke test also scales evaluation from 1,000 to 50 examples per attack to validate the container and pipeline before running the full benchmark.
+Initial job uses the released pretrained CoIn heads instead of training them from scratch. This preserves the paper's algorithm and uses official artifacts, but it is not yet a from-scratch reproduction. The first smoke test also scales evaluation from 1,000 to 5 examples per attack to validate the container and pipeline before running the full benchmark.

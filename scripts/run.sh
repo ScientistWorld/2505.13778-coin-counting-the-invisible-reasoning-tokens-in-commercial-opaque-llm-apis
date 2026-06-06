@@ -13,5 +13,5 @@ set -e
 
 cd /home/user
 
-MAX_SAMPLES="${MAX_SAMPLES:-50}" bash scripts/method.sh
+MAX_SAMPLES="${MAX_SAMPLES:-5}" bash scripts/method.sh
 python validate.py --compare

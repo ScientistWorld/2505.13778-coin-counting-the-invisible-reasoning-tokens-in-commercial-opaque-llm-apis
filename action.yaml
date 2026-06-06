@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: none
-notes: "CPU smoke test for the official CoIn end-to-end pipeline on 50 OpenR1-Math IR=3.0 samples per attack; validates method artifacts and scoring."
+notes: "CPU smoke test for the official CoIn end-to-end pipeline on 5 OpenR1-Math IR=3.0 samples per attack; validates method artifacts and scoring."

@@ -19,10 +19,13 @@ ATTACKS = {
 }
 
 
-def first_dir(path: Path) -> Path:
+def select_model_dir(path: Path, embedding_model: str = "all-MiniLM-L6-v2") -> Path:
     matches = sorted(p for p in path.iterdir() if p.is_dir())
     if not matches:
         raise FileNotFoundError(f"No model directory found under {path}")
+    preferred = [p for p in matches if embedding_model in p.name]
+    if preferred:
+        return preferred[0]
     return matches[0]
 
 
@@ -47,8 +50,8 @@ def main() -> None:
     eval_root = upstream / "7_eval_data" / "4_CoIn_pipline_eval"
     pipeline_dir = upstream / "5_CoIn_pipline"
 
-    model_a = first_dir(model_root / "matching_head_TokensToBlock" / str(args.block_size))
-    model_b = first_dir(model_root / "matching_head_BlockToAnswer" / str(args.block_size))
+    model_a = select_model_dir(model_root / "matching_head_TokensToBlock" / str(args.block_size))
+    model_b = select_model_dir(model_root / "matching_head_BlockToAnswer" / str(args.block_size))
     verifier = model_root / "learned_verifier" / "DeepSet" / "deepset_weight.pt"
     if not verifier.exists():
         raise FileNotFoundError(verifier)
