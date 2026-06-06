@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "results": {
+        "coin_learning_verifier": {
+          "avg_malicious_dsr": 96.0,
+          "ada2_malicious_dsr": 100.0,
+          "ada3_malicious_dsr": 80.0,
+          "embedding_exposure_rate": 0.3,
+          "token_visibility_rate": 0.03
+        }
+      }
+    },
+    "block_size_exposure": {
+      "results": {
+        "coin_learning_verifier": {
+          "embedding_exposure_rate": 0.3,
+          "token_visibility_rate": 0.03,
+          "block_size": 256.0
+        }
+      }
+    }
+  }
+}
