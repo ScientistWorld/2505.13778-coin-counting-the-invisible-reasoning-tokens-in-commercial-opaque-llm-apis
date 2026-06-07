@@ -14,5 +14,10 @@
 - `scripts/evaluate.sh` works standalone and reads method-generated CSV artifacts.
 - Added optional benign split generation for `scripts/reproduce.sh`; it remains outside `scores.json` because the paper does not report a matching end-to-end benign reference number.
 
+### [2026-06-07 07:35] - core_claim
+- Job `880edbf6-b3f` completed the final packaged scheduler path with five IR=3.0 malicious attack variants plus the optional benign split.
+- Reproduced malicious DSR remains 95.9% average with exposure constraints 0.30 embedding exposure and 0.03 token visibility.
+- Final job validation passed with `python validate.py --compare`.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.

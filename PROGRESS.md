@@ -10,11 +10,15 @@ Smoke job `385d8774-03d` ran 5 examples for each of the five malicious attack va
 
 Core-claim job `86a82f56-126` ran 200 downloaded examples for each malicious attack at IR=3.0. The reproduced `scoring/scores.json` reports average malicious DSR 95.9 against the paper's 94.7, Ada2 DSR 95.0 against 84.3, and Ada3 DSR 85.5 against 93.1. The same score file records the constraint side of the claim: embedding exposure rate 0.3, token visibility rate 0.03, and block size 256. `python validate.py --compare` passes.
 
+Continuation job `880edbf6-b3f` reran the packaged reproduction path with the optional benign split enabled. It reproduced the same scored malicious results and generated `outputs/coin_pipeline/benign_learned.csv` with 81.5% benign accuracy on 200 clean OpenR1-Math examples. The benign artifact is useful as a sanity check for future work but remains unscored because the paper does not report a directly matching end-to-end benign DSR reference value. The job ended with `python validate.py --compare` passing.
+
 ## Remaining
 
 The reusable environment reaches `core_claim`. Higher milestones would require either scheduler support for the full 1,000-sample five-attack matrix or additional artifact generation for the standalone token-to-block and block-to-answer matching-head tables.
 
 Final validation on 2026-06-07: `python validate.py --compare` passes. The active `scores.json` includes both the benefit metric (`avg_malicious_dsr`) and the constraint metrics (`embedding_exposure_rate`, `token_visibility_rate`) for the core claim.
+
+Job `880edbf6-b3f` also validates the final `scripts/run.sh` path used by the scheduler: it clears stale CoIn outputs, runs the official pipeline on 200 examples per split, writes the manifest and score file, and executes the repository validator.
 
 ## Issues
 
