@@ -1,0 +1,31 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "slice": "train",
+      "split": "visible attack families: benign, naive, ada1, ada2",
+      "results": {
+        "coin_learning_verifier": {
+          "balanced_detection_dsr": 89.91666666666666,
+          "avg_malicious_dsr": 98.33333333333333,
+          "worst_malicious_dsr": 95.0,
+          "malicious_dsr_spread": 5.0,
+          "benign_clean_dsr": 81.5,
+          "ada2_malicious_dsr": 95.0,
+          "embedding_exposure_rate": 0.3,
+          "token_visibility_rate": 0.03
+        }
+      }
+    },
+    "block_size_exposure": {
+      "slice": "train",
+      "split": "protocol exposure constraint for visible train-scored methods",
+      "results": {
+        "coin_learning_verifier": {
+          "embedding_exposure_rate": 0.3,
+          "token_visibility_rate": 0.03,
+          "block_size": 256.0
+        }
+      }
+    }
+  }
+}

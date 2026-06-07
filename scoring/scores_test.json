@@ -1,0 +1,31 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "slice": "test",
+      "split": "held-out attack families: benign, ada3, ada4",
+      "results": {
+        "coin_learning_verifier": {
+          "balanced_detection_dsr": 86.875,
+          "avg_malicious_dsr": 92.25,
+          "worst_malicious_dsr": 85.5,
+          "malicious_dsr_spread": 13.5,
+          "benign_clean_dsr": 81.5,
+          "ada3_malicious_dsr": 85.5,
+          "embedding_exposure_rate": 0.3,
+          "token_visibility_rate": 0.03
+        }
+      }
+    },
+    "block_size_exposure": {
+      "slice": "test",
+      "split": "protocol exposure constraint for held-out test-scored methods",
+      "results": {
+        "coin_learning_verifier": {
+          "embedding_exposure_rate": 0.3,
+          "token_visibility_rate": 0.03,
+          "block_size": 256.0
+        }
+      }
+    }
+  }
+}
