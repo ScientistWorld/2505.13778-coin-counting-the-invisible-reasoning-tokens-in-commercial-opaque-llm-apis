@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Core claim retained; split ranking now uses only end-to-end detection, avoiding identical protocol-exposure primary metrics; validate.py and validate.py --compare pass."
+notes: "Tightened download.sh required artifact checks, removed commented fetch commands, and verified public HF paths resolve."
