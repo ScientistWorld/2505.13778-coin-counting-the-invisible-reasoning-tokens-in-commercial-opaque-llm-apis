@@ -73,12 +73,29 @@ def clean_method_name(value: str) -> str:
     return value.strip("_") or "method"
 
 
+def is_test_slice_manifest(path: Path) -> bool:
+    """Return true for method manifests that contain held-out detection outputs."""
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    try:
+        runs = run_by_name(manifest)
+    except ValueError:
+        return False
+    required = (BENIGN_RUN,) + TEST_ATTACKS
+    return all(
+        name in runs and isinstance(runs[name], dict) and "predictions_csv" in runs[name]
+        for name in required
+    )
+
+
 def find_manifests(outputs_root: Path, explicit_manifest: Path | None) -> list[Path]:
     if explicit_manifest is not None:
         return [explicit_manifest]
     return sorted(
         path for path in outputs_root.rglob("manifest.json")
-        if path.is_file()
+        if path.is_file() and is_test_slice_manifest(path)
     )
 
 

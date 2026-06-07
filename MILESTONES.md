@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
+
+### [2026-06-07 10:00] - core_claim
+- Job `7cad060f-147` generated both the CoIn semantic detection artifacts and the Merkle token-quantity verification artifacts.
+- Fixed the train/test split evaluators to skip incompatible non-detection manifests during output-directory discovery, while keeping explicit manifest evaluation strict.
+- `python validate.py --compare` passes with `coin_end_to_end_detection_ir3`, `merkle_quantity_verification`, and `block_size_exposure` present in `scoring/scores.json`.
 
 ### [2026-06-07 09:28] - method_runs
 - Continuation audit found that the scored semantic-validity pipeline did not actively exercise CoIn's Merkle token-quantity verification component.

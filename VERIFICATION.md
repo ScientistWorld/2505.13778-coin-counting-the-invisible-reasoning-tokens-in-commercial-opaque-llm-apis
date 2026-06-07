@@ -2,29 +2,25 @@
 
 ## Initial Assessment
 
-The workspace previously had a justified semantic-validity `core_claim`: job `341ce069-fdc` regenerated per-sample prediction artifacts, realized-exposure metadata, `scores.json`, `scores_train.json`, and `scores_test.json`, and `python validate.py --compare` passed.
-
-The most recent audit expanded the active scoring contract to include hidden-token quantity verification. That method and evaluator path now exist, but the current checked-in artifacts do not yet include `outputs/merkle_quantity/manifest.json`, and `scoring/scores.json` does not yet include `merkle_quantity_verification`.
+The workspace entered this turn at `method_runs` under the expanded scoring contract. The completed job `7cad060f-147` had generated both semantic detection artifacts and Merkle token-quantity artifacts, but exited during split scoring because the train/test evaluators discovered an incompatible quantity-verification manifest.
 
 ## Issues Found
 
-- Critical: `scoring/TARGETS.md` lists `merkle_quantity_verification`, but the current `scores.json` does not contain that active experiment. This prevents final `core_claim` sign-off under the expanded full-protocol contract.
-- Minor: method-facing terms leaked into high-level scoring guidance files that should be usable by from-scratch scientist agents.
-- Resolved prior issue: the previous job failure was caused by a CUDA/CPU tensor mismatch in the upstream rounds-capable verifier; this was already patched before the successful retry.
+- Critical: `eval/train/evaluate.py` and `eval/test/evaluate.py` scanned every `outputs/**/manifest.json` and tried to score `outputs/merkle_quantity/manifest.json` as an end-to-end detection manifest. This broke standalone split evaluation once the workspace contained multiple artifact families.
+- Resolved: the previously missing `merkle_quantity_verification` experiment is now present in `scoring/scores.json`.
 - Residual: the root worktree contains unrelated modified/deleted system files (`README.md`, `manifest.json`, `trajectory/*`) that I did not create and did not revert.
 
 ## Fixes Applied
 
-- Reworded `scoring/TARGETS.md`, `scoring/EXPERIMENTS.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` to remove avoidable method-specific implementation details from scientist-facing guidance.
-- Verified the Hugging Face repositories referenced by `scripts/download.sh` resolve successfully with `curl -I -L`.
-- Ran `python validate.py --compare`; current semantic and split scores pass structural validation, but the newly active quantity experiment is still pending artifact generation.
-- Left `action.yaml` in submit mode so the scheduler regenerates semantic and quantity artifacts through `scripts/run.sh`.
+- Added compatibility filters to the train and test split evaluators so discovery mode only scores manifests containing the required slice-specific prediction runs. Explicit `--manifest` evaluation remains strict and still raises on incompatible inputs.
+- Re-ran lightweight artifact scoring: `python eval/train/evaluate.py ...`, `python eval/test/evaluate.py ...`, and `python validate.py --compare`.
+- Updated `MILESTONES.md`, `PROGRESS.md`, `CHECKLIST.md`, and this verification report to reflect the final expanded-protocol result.
 
 ## Final Judgment
 
-The workspace is not ready for final done signaling in this turn because an active scoring target is missing from `scores.json`. The method implementation and evaluator are in place, and the prepared scheduler path should regenerate both the semantic detection artifacts and the hidden-token quantity artifacts. Final sign-off should occur only after the submitted job produces `merkle_quantity_verification` in `scores.json` and `python validate.py --compare` passes.
+The workspace is ready to serve as a gym. It preserves problem/method/evaluation separation, `eval/` reads method artifacts instead of importing or regenerating method code, and the active scoring file covers both the benefit side of CoIn's claim and the key constraints: clean behavior, exposure, block size, and token-quantity proof validity.
 
-- Milestone: method_runs
-- Ready for gym use: partial
+- Milestone: core_claim
+- Ready for gym use: yes
 - Confidence: medium
-- Key limitation: expanded quantity-verification target is pending a regeneration job
+- Key limitation: evaluation is scaled to 200 semantic samples per split and 20 quantity-verification samples rather than the full paper scale.

@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Regenerate CoIn artifacts under the expanded full-protocol scoring contract: semantic learned-verifier DSR plus Merkle token-quantity proof checks, then run validate.py --compare."
+action: done
+milestone: core_claim
+notes: "Verified expanded CoIn scoring: semantic detection, Merkle quantity verification, and exposure constraints validate successfully; workspace ready."
