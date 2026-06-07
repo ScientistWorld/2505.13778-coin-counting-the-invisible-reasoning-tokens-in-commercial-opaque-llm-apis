@@ -9,10 +9,10 @@ Tests whether an auditing system detects inflated hidden reasoning traces under 
 - **How to run**: `bash scripts/method.sh`, then `bash scripts/evaluate.sh`
 
 ## Primary: merkle_quantity_verification
-Tests whether the token-quantity half of CoIn works as a verifiable commitment rather than a semantic classifier.
+Tests whether hidden-token quantity evidence supports billed counts independently of content-quality detection.
 - **Primary metric**: `honest_proof_acceptance_rate` (higher is better)
-- **Benefit metrics**: `tampered_proof_rejection_rate` and `inflated_count_rejection_rate` (higher is better)
-- **Constraint**: `audited_token_fraction` (lower is better), preserving the paper's limited-audit design.
+- **Benefit metrics**: `tampered_proof_rejection_rate` and `inflated_count_rejection_rate` (higher is better), measuring rejection of altered audit evidence and unsupported count increases.
+- **Constraint**: `audited_token_fraction` (lower is better), preserving limited hidden-token exposure.
 - **How to run**: `bash scripts/method.sh`, then `bash scripts/evaluate.sh`
 
 ## Constraint: block_size_exposure
@@ -21,4 +21,4 @@ Tests whether detection is achieved while revealing only a limited portion of th
 - **How to run**: `bash scripts/evaluate.sh` after producing CoIn method artifacts.
 
 ## Future Expansion
-The paper also reports standalone token-to-block and block-to-answer matching-head detection tables. They remain in `scoring/reference.json` as paper-reported context, but they are not active optimization targets until a future agent adds matching-head artifact generation and corresponding entries in `scoring/scores.json`.
+The paper also reports standalone local-content and answer-consistency detection tables. They remain in `scoring/reference.json` as paper-reported context, but they are not active optimization targets until a future agent adds corresponding artifact generation and entries in `scoring/scores.json`.

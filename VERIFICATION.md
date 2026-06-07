@@ -2,26 +2,29 @@
 
 ## Initial Assessment
 
-The workspace had a justified prior `core_claim`, but the last audit had temporarily lowered the active milestone to `method_runs` because the evaluator was tightened to require per-sample prediction artifacts and realized exposure. The retry job `341ce069-fdc` completed successfully and regenerated those artifacts.
+The workspace previously had a justified semantic-validity `core_claim`: job `341ce069-fdc` regenerated per-sample prediction artifacts, realized-exposure metadata, `scores.json`, `scores_train.json`, and `scores_test.json`, and `python validate.py --compare` passed.
+
+The most recent audit expanded the active scoring contract to include hidden-token quantity verification. That method and evaluator path now exist, but the current checked-in artifacts do not yet include `outputs/merkle_quantity/manifest.json`, and `scoring/scores.json` does not yet include `merkle_quantity_verification`.
 
 ## Issues Found
 
-- Minor: `briefing/evaluation.md` named the paper's verifier type in a strict method-agnostic problem-definition file.
-- Minor: the previous job failure was caused by a CUDA/CPU tensor mismatch in the upstream rounds-capable verifier; this was already patched before the successful retry.
+- Critical: `scoring/TARGETS.md` lists `merkle_quantity_verification`, but the current `scores.json` does not contain that active experiment. This prevents final `core_claim` sign-off under the expanded full-protocol contract.
+- Minor: method-facing terms leaked into high-level scoring guidance files that should be usable by from-scratch scientist agents.
+- Resolved prior issue: the previous job failure was caused by a CUDA/CPU tensor mismatch in the upstream rounds-capable verifier; this was already patched before the successful retry.
 - Residual: the root worktree contains unrelated modified/deleted system files (`README.md`, `manifest.json`, `trajectory/*`) that I did not create and did not revert.
 
 ## Fixes Applied
 
-- Reworded `briefing/evaluation.md` to describe the paper's reference numbers without naming the method family.
-- Confirmed job `341ce069-fdc` regenerated per-sample prediction CSVs, validation-round CSVs, manifest, `scores.json`, `scores_train.json`, and `scores_test.json`.
-- Updated `MILESTONES.md` and `PROGRESS.md` to restore `core_claim` under the strict artifact-scoring contract.
-- Ran `python validate.py --compare`; all scoring and structure checks passed.
+- Reworded `scoring/TARGETS.md`, `scoring/EXPERIMENTS.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` to remove avoidable method-specific implementation details from scientist-facing guidance.
+- Verified the Hugging Face repositories referenced by `scripts/download.sh` resolve successfully with `curl -I -L`.
+- Ran `python validate.py --compare`; current semantic and split scores pass structural validation, but the newly active quantity experiment is still pending artifact generation.
+- Left `action.yaml` in submit mode so the scheduler regenerates semantic and quantity artifacts through `scripts/run.sh`.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. The method implementation uses the official CoIn pipeline rather than a surrogate, `eval/` reads method outputs rather than recomputing the method, strict method-agnostic files are clean, and scored metrics include both benefit and constraint sides of the claim. The core limitation is scale: evaluation uses 200 examples per split instead of the paper's 1,000 because the full five-attack matrix exceeded the one-hour scheduler test budget.
+The workspace is not ready for final done signaling in this turn because an active scoring target is missing from `scores.json`. The method implementation and evaluator are in place, and the prepared scheduler path should regenerate both the semantic detection artifacts and the hidden-token quantity artifacts. Final sign-off should occur only after the submitted job produces `merkle_quantity_verification` in `scores.json` and `python validate.py --compare` passes.
 
-- Milestone: core_claim
-- Ready for gym use: yes
-- Confidence: high
-- Key limitation: scaled 200-sample-per-split evaluation
+- Milestone: method_runs
+- Ready for gym use: partial
+- Confidence: medium
+- Key limitation: expanded quantity-verification target is pending a regeneration job

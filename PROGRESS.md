@@ -20,13 +20,13 @@ Strict-regeneration job `8f9eb3df-a1e` reran `scripts/run.sh` after the evaluato
 
 ## Remaining
 
-The reusable environment reaches `core_claim`. Higher milestones would require either scheduler support for the full 1,000-sample five-attack matrix or additional artifact generation for the standalone token-to-block and block-to-answer matching-head tables.
+The semantic-validity environment previously reached `core_claim`. Under the expanded full-protocol scoring contract, the active milestone remains `method_runs` until the submitted regeneration job produces the hidden-token quantity-verification artifact and `scores.json` includes `merkle_quantity_verification`.
 
 Final validation on 2026-06-07: `python validate.py --compare` passes. The active `scores.json` includes the benefit metric (`avg_malicious_dsr`), the clean-benign constraint (`benign_clean_dsr`), and exposure constraints (`embedding_exposure_rate`, `token_visibility_rate`) for the core claim.
 
-Job `880edbf6-b3f` also validates the final `scripts/run.sh` path used by the scheduler: it clears stale CoIn outputs, runs the official pipeline on 200 examples per split, writes the manifest and score file, and executes the repository validator.
+Job `880edbf6-b3f` validated the earlier semantic-only `scripts/run.sh` path used by the scheduler: it cleared stale CoIn outputs, ran the official pipeline on 200 examples per split, wrote the manifest and score file, and executed the repository validator.
 
-Job `8f9eb3df-a1e` validates the same scheduler path after stricter artifact metadata enforcement. No further fixes are needed for the packaged core-claim environment.
+Job `8f9eb3df-a1e` validated the same scheduler path after stricter artifact metadata enforcement. That result has been superseded by the expanded quantity-verification scoring contract, which still needs a regeneration job.
 
 Current submission update on 2026-06-07 08:47: the evaluator has been tightened again to require per-sample prediction artifacts and to compute realized AER from the number of validation rounds over available blocks. Existing artifacts predate this contract, so the active milestone is temporarily `method_runs` until the submitted regeneration job writes the new prediction CSVs, rounds metadata, scores, split scores, and passes `python validate.py --compare`.
 
