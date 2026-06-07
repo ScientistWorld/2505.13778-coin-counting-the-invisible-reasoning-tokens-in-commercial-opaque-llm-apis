@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Full 1,000-sample OpenR1-Math IR=3.0 run across all five CoIn attack variants using the downloaded HuggingFace evaluation subset."
+notes: "Refresh full OpenR1-Math IR=3.0 CoIn run after clearing stale outputs; all five attacks must use the downloaded 1,000-sample HuggingFace evaluation subset."
