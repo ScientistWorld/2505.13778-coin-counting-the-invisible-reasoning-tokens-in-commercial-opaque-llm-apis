@@ -25,5 +25,4 @@
 - Verified the packaged scorer with `python validate.py --compare`; all structure, separation, and score checks pass.
 
 ## Stop Justification
-- Reached `core_claim` with the official CoIn learning-based verifier, reusable scripts, regenerated artifacts, and passing validation.
-- Higher milestones remain possible but require additional standalone matching-head experiments or a larger evaluation matrix beyond the current one-hour scheduler envelope.
+- Completed at milestone `core_claim`.
