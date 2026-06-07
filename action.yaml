@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Regenerate CoIn artifacts with per-sample prediction CSVs and realized AER scoring, then run main/train/test evaluation and validate."
+notes: "Retry strict CoIn artifact regeneration after fixing the CUDA/CPU lengths tensor mismatch in the rounds-capable learned verifier."

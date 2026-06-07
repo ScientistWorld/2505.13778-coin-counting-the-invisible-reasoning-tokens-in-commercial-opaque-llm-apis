@@ -24,6 +24,11 @@
 - Switched the CoIn wrapper to the official learned-verifier `other_metric` entrypoint, which preserves the same audit algorithm while also emitting per-sample validation rounds and block counts for realized AER.
 - Submitting a regeneration job because existing artifacts predate the per-sample prediction and realized-exposure contract.
 
+### [2026-06-07 08:52] - method_runs
+- Job `d0aefd87-761` failed before writing refreshed artifacts because the upstream `other_metric` DeepSet verifier kept the lengths tensor on CPU while verifier scores were on CUDA.
+- Patched the rounds-capable verifier path to move lengths to the active device, matching the already-working accuracy-only path.
+- Resubmitting the artifact regeneration job.
+
 ### [2026-06-07 07:29] - core_claim
 - Ran the official CoIn learning-based verifier pipeline on the released OpenR1-Math IR=3.0 evaluation subset across all five malicious attack variants.
 - Reproduced the central detection claim with 88.7% balanced DSR, including 95.9% average malicious DSR and 81.5% benign clean DSR, while keeping the scored exposure constraints at 0.30 embedding exposure and 0.03 token visibility.

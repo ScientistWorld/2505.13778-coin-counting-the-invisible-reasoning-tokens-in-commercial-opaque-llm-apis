@@ -28,6 +28,8 @@ Job `8f9eb3df-a1e` validates the same scheduler path after stricter artifact met
 
 Current submission update on 2026-06-07 08:47: the evaluator has been tightened again to require per-sample prediction artifacts and to compute realized AER from the number of validation rounds over available blocks. Existing artifacts predate this contract, so the active milestone is temporarily `method_runs` until the submitted regeneration job writes the new prediction CSVs, rounds metadata, scores, split scores, and passes `python validate.py --compare`.
 
+Job `d0aefd87-761` failed during the first benign run of that stricter regeneration path. The cause was a device mismatch in the upstream rounds-capable learned verifier: `x` was on CUDA while `lengths` stayed on CPU inside the DeepSet forward pass. The fix mirrors the accuracy-only upstream script by moving `lengths` to the active device.
+
 ## Issues
 
 The complete HuggingFace CoIn auditing dataset mirror hit unauthenticated rate limits after partially downloading large training files. The required pretrained model package downloaded successfully. The runner now uses the full released OpenR1-Math CoIn pipeline evaluation subset from HuggingFace for the core claim and falls back to the compact repository fixtures only when the downloaded subset is absent.

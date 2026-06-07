@@ -197,7 +197,7 @@ def _check_sufficiency_with_verifier(
         return False, 0.0
 
     x = torch.tensor(interleaved_scores, dtype=torch.float32).unsqueeze(0).unsqueeze(-1).to(DEVICE)
-    lengths = torch.tensor([len(interleaved_scores)], dtype=torch.long) # lengths should be on CPU for pack_padded_sequence
+    lengths = torch.tensor([len(interleaved_scores)], dtype=torch.long).to(DEVICE)
 
     verifier_model_global.eval()
     with torch.no_grad():
