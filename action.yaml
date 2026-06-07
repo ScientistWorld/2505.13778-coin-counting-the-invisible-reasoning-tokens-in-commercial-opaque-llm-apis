@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Run the official CoIn OpenR1-Math IR=3.0 five-attack matrix scaled to 200 samples per attack after the 1,000-sample matrix exceeded the observed one-hour job timeout."
+action: done
+milestone: core_claim
+notes: "Official CoIn pipeline reproduced on the downloaded OpenR1-Math IR=3.0 five-attack matrix scaled to 200 examples per attack; scores validate and include exposure constraints."

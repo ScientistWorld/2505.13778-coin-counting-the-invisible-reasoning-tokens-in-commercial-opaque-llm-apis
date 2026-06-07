@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -31,5 +31,11 @@
 - Cancelled job `653b722b-a4e` after logs showed the first 1,000-sample attack would take about 20 minutes, making the five-attack matrix exceed the observed one-hour scheduler timeout.
 - Scaled the next submitted evaluation to 200 samples per attack while preserving the official CoIn computation and all attack categories.
 
+### [2026-06-07 06:42] - core_claim
+- Job `86a82f56-126` completed the official CoIn OpenR1-Math IR=3.0 five-attack matrix on 200 downloaded examples per attack.
+- The learning-based verifier reached 95.9 average malicious DSR, with per-attack DSRs of 100.0 naive, 100.0 Ada1, 95.0 Ada2, 85.5 Ada3, and 99.0 Ada4.
+- The scored run preserves the paper's exposure constraints: probing ratio 0.3 over block embeddings and token visibility rate 0.03 at block size 256.
+- `python validate.py --compare` passes, and the evaluator rejects stale or undersized attack artifacts.
+
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
