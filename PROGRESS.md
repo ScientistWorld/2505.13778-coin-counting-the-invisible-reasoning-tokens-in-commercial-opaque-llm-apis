@@ -14,6 +14,8 @@ Core-claim job `86a82f56-126` ran 200 downloaded examples for each malicious att
 
 The reusable environment reaches `core_claim`. Higher milestones would require either scheduler support for the full 1,000-sample five-attack matrix or additional artifact generation for the standalone token-to-block and block-to-answer matching-head tables.
 
+Final validation on 2026-06-07: `python validate.py --compare` passes. The active `scores.json` includes both the benefit metric (`avg_malicious_dsr`) and the constraint metrics (`embedding_exposure_rate`, `token_visibility_rate`) for the core claim.
+
 ## Issues
 
 The complete HuggingFace CoIn auditing dataset mirror hit unauthenticated rate limits after partially downloading large training files. The required pretrained model package downloaded successfully. The runner now uses the full released OpenR1-Math CoIn pipeline evaluation subset from HuggingFace for the core claim and falls back to the compact repository fixtures only when the downloaded subset is absent.
