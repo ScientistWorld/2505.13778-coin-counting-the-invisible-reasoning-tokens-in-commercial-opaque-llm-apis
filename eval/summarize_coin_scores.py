@@ -33,7 +33,15 @@ def read_csv_result(path: Path) -> tuple[float, int]:
 
 def expected_sample_count(manifest: dict) -> int:
     max_samples = int(manifest.get("max_samples") or 0)
-    return max_samples if max_samples > 0 else 1
+    if max_samples <= 0:
+        raise ValueError("Run manifest must include a positive max_samples value.")
+    return max_samples
+
+
+def required_float(manifest: dict, key: str) -> float:
+    if key not in manifest:
+        raise ValueError(f"Run manifest is missing required protocol field: {key}")
+    return float(manifest[key])
 
 
 def protocol_exposure(manifest: dict, run_by_name: dict[str, dict]) -> tuple[float, float]:
@@ -44,10 +52,10 @@ def protocol_exposure(manifest: dict, run_by_name: dict[str, dict]) -> tuple[flo
         if rows and rows[0].get("probing_ratio"):
             embedding_exposure = float(rows[0]["probing_ratio"])
         else:
-            embedding_exposure = float(manifest.get("probing_ratio", 0.3))
+            embedding_exposure = required_float(manifest, "probing_ratio")
     else:
-        embedding_exposure = float(manifest.get("probing_ratio", 0.3))
-    token_sampling = float(manifest.get("token_sampling_ratio", 0.1))
+        embedding_exposure = required_float(manifest, "probing_ratio")
+    token_sampling = required_float(manifest, "token_sampling_ratio")
     return embedding_exposure, embedding_exposure * token_sampling
 
 

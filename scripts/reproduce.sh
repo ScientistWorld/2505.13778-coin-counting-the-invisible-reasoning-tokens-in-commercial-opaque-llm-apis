@@ -18,6 +18,8 @@ set -e
 
 cd /home/user
 
+test -f "data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_benign_samples/256_output_test_OpenR1-Math-220k_1000.json"
+
 for attack in \
   random_vocab--OpenR1-Math-220k \
   vocab_rag--OpenR1-Math-220k \
