@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Attack-family split: train scores benign+naive+ada1+ada2, test scores benign+ada3+ada4; one shared end-to-end experiment with six train/test metrics where applicable; scripts written, scores produced later."
+notes: ""
