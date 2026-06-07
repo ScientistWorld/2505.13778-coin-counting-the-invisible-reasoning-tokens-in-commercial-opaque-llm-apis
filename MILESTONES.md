@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
+
+### [2026-06-07 09:28] - method_runs
+- Continuation audit found that the scored semantic-validity pipeline did not actively exercise CoIn's Merkle token-quantity verification component.
+- Added `method/run_merkle_quantity.py` to construct token fingerprints from block/token embeddings, build Merkle commitments, verify honest proofs, reject tampered fingerprints, and reject naive count inflation beyond committed leaves.
+- Added the `merkle_quantity_verification` scoring target and evaluator support; submitting a regeneration job before restoring `core_claim` under the expanded full-protocol scoring contract.
 
 ### [2026-06-07 09:21] - core_claim
 - Job `341ce069-fdc` completed the strict artifact regeneration successfully after the verifier device fix.
@@ -39,6 +44,3 @@
 - Ran the official CoIn learning-based verifier pipeline on the released OpenR1-Math IR=3.0 evaluation subset across all five malicious attack variants.
 - Reproduced the central detection claim with 88.7% balanced DSR, including 95.9% average malicious DSR and 81.5% benign clean DSR, while keeping the scored exposure constraints at 0.30 embedding exposure and 0.03 token visibility.
 - Verified the packaged scorer with `python validate.py --compare`; all structure, separation, and score checks pass.
-
-## Stop Justification
-- Completed at milestone `core_claim`.

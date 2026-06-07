@@ -2,7 +2,7 @@
   "experiments": {
     "coin_end_to_end_detection_ir3": {
       "description": "End-to-end CoIn detection of token inflation at IR=3.0 using the learning-based verifier, with clean no-inflation behavior included to prevent always-malicious detectors.",
-      "weight": 0.7,
+      "weight": 0.6,
       "primary_metric": "balanced_detection_dsr",
       "metrics": {
         "balanced_detection_dsr": {"higher_is_better": true, "coefficient": 1.2, "description": "Balances malicious-inflation detection with clean benign acceptance so always-malicious detectors are penalized."},
@@ -25,6 +25,26 @@
           "ada3_malicious_dsr": 93.1,
           "embedding_exposure_rate": 0.38,
           "token_visibility_rate": 0.038
+        }
+      }
+    },
+    "merkle_quantity_verification": {
+      "description": "CoIn token-quantity verification using Merkle commitments over token fingerprints. Honest fingerprints should verify, altered fingerprints should fail, and count inflation beyond the committed leaves should be rejected.",
+      "weight": 0.1,
+      "primary_metric": "honest_proof_acceptance_rate",
+      "metrics": {
+        "honest_proof_acceptance_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of audited honest token fingerprints whose Merkle proofs reconstruct the committed root."},
+        "tampered_proof_rejection_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of audited altered token fingerprints rejected by the original Merkle proof."},
+        "inflated_count_rejection_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of naive count-inflation attempts beyond the committed token leaves that are rejected."},
+        "audited_token_fraction": {"higher_is_better": false, "coefficient": -0.2, "description": "Fraction of token fingerprints requested for proof checks; lower values preserve more hidden-token confidentiality."}
+      },
+      "results": {
+        "coin_merkle_quantity": {
+          "type": "proposed",
+          "honest_proof_acceptance_rate": 100.0,
+          "tampered_proof_rejection_rate": 100.0,
+          "inflated_count_rejection_rate": 100.0,
+          "audited_token_fraction": 0.1
         }
       }
     },

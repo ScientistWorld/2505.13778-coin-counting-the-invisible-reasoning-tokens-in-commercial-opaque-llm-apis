@@ -30,5 +30,5 @@ do
   test -f "data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_malicious_samples/${attack}/data_cs256_ratio3p0.json"
 done
 
-rm -rf outputs/coin_pipeline
+rm -rf outputs/coin_pipeline outputs/merkle_quantity
 INCLUDE_BENIGN="${INCLUDE_BENIGN:-1}" MAX_SAMPLES="${MAX_SAMPLES:-200}" bash scripts/method.sh

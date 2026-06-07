@@ -1,3 +1,5 @@
-action: done
-milestone: core_claim
-notes: "Verified strict CoIn core-claim gym: regenerated artifact-based scores pass validation, method/problem separation is clean, and final verification report is written."
+action: submit
+gpus: 1
+test: false
+milestone: method_runs
+notes: "Regenerate CoIn artifacts under the expanded full-protocol scoring contract: semantic learned-verifier DSR plus Merkle token-quantity proof checks, then run validate.py --compare."

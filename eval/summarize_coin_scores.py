@@ -21,6 +21,8 @@ ATTACK_TO_METRIC = {
     "ada4": "ada4_dsr",
 }
 
+MERKLE_EXPERIMENT = "merkle_quantity_verification"
+
 
 def read_csv_result(path: Path) -> tuple[float, int]:
     with path.open(newline="", encoding="utf-8") as fin:
@@ -78,6 +80,12 @@ def protocol_exposure(manifest: dict, run_by_name: dict[str, dict]) -> tuple[flo
     return embedding_exposure, embedding_exposure * token_sampling
 
 
+def read_binary_rate(rows: list[dict], key: str) -> float:
+    if not rows:
+        raise ValueError("Cannot compute a rate from zero Merkle rows")
+    return sum(int(row[key]) for row in rows) / len(rows) * 100.0
+
+
 def maybe_add_end_to_end(results: dict, manifest: dict) -> None:
     run_by_name = {run["name"]: run for run in manifest.get("runs", [])}
     required = ["naive", "ada1", "ada2", "ada3", "ada4"]
@@ -119,9 +127,36 @@ def maybe_add_end_to_end(results: dict, manifest: dict) -> None:
     }
 
 
+def maybe_add_merkle_quantity(results: dict, manifest_path: Path | None) -> None:
+    if manifest_path is None or not manifest_path.exists():
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    csv_path = Path(manifest["csv"])
+    if not csv_path.exists():
+        raise FileNotFoundError(csv_path)
+    with csv_path.open(newline="", encoding="utf-8") as fin:
+        rows = list(csv.DictReader(fin))
+    if not rows:
+        raise ValueError(f"No rows in {csv_path}")
+    method_name = manifest.get("method_name", "coin_merkle_quantity")
+    total_fingerprints = sum(int(row["actual_fingerprint_count"]) for row in rows)
+    total_audited = sum(int(row["audit_count"]) for row in rows)
+    results[MERKLE_EXPERIMENT] = {
+        "results": {
+            method_name: {
+                "honest_proof_acceptance_rate": read_binary_rate(rows, "honest_proofs_valid"),
+                "tampered_proof_rejection_rate": read_binary_rate(rows, "tampered_proofs_rejected"),
+                "inflated_count_rejection_rate": read_binary_rate(rows, "inflated_count_rejected"),
+                "audited_token_fraction": total_audited / total_fingerprints,
+            }
+        }
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=Path("/home/user/outputs/coin_pipeline/manifest.json"))
+    parser.add_argument("--merkle-manifest", type=Path, default=Path("/home/user/outputs/merkle_quantity/manifest.json"))
     parser.add_argument("--output", type=Path, default=Path("/home/user/scoring/scores.json"))
     args = parser.parse_args()
 
@@ -131,6 +166,7 @@ def main() -> None:
 
     experiments: dict = {}
     maybe_add_end_to_end(experiments, manifest)
+    maybe_add_merkle_quantity(experiments, args.merkle_manifest)
 
     # These two module-level tables are not recomputed unless their dedicated
     # scripts are run. Keep them out of scores.json until artifacts exist.
