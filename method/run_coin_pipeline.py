@@ -18,6 +18,10 @@ ATTACKS = {
     "ada4": "external_rag--OpenR1-Math-220k",
 }
 
+TOKEN_SAMPLING_RATIO = 0.1
+PROBING_RATIO = 0.3
+VERIFICATION_THRESHOLD = 0.5
+
 
 def select_model_dir(path: Path, embedding_model: str = "all-MiniLM-L6-v2") -> Path:
     matches = sorted(p for p in path.iterdir() if p.is_dir())
@@ -73,6 +77,9 @@ def main() -> None:
         "model_a_dir": str(model_a),
         "model_b_dir": str(model_b),
         "verifier_model_path": str(verifier),
+        "token_sampling_ratio": TOKEN_SAMPLING_RATIO,
+        "probing_ratio": PROBING_RATIO,
+        "verification_threshold": VERIFICATION_THRESHOLD,
         "downloaded_eval_root": str(downloaded_eval_root),
         "repo_eval_root": str(repo_eval_root),
         "runs": [],
@@ -88,11 +95,11 @@ def main() -> None:
         "--verifier_model_path",
         str(verifier),
         "--token_ratio",
-        "0.1",
+        str(TOKEN_SAMPLING_RATIO),
         "--verification_thresholds",
-        "0.5",
+        str(VERIFICATION_THRESHOLD),
         "--probing_ratios",
-        "0.3",
+        str(PROBING_RATIO),
     ]
     if args.max_samples:
         common.extend(["--max_samples", str(args.max_samples)])

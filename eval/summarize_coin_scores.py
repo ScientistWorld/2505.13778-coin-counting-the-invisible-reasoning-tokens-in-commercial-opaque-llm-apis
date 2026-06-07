@@ -36,6 +36,21 @@ def expected_sample_count(manifest: dict) -> int:
     return max_samples if max_samples > 0 else 1
 
 
+def protocol_exposure(manifest: dict, run_by_name: dict[str, dict]) -> tuple[float, float]:
+    """Return exposure rates from run metadata rather than fixed constants."""
+    if "naive" in run_by_name:
+        with Path(run_by_name["naive"]["csv"]).open(newline="", encoding="utf-8") as fin:
+            rows = list(csv.DictReader(fin))
+        if rows and rows[0].get("probing_ratio"):
+            embedding_exposure = float(rows[0]["probing_ratio"])
+        else:
+            embedding_exposure = float(manifest.get("probing_ratio", 0.3))
+    else:
+        embedding_exposure = float(manifest.get("probing_ratio", 0.3))
+    token_sampling = float(manifest.get("token_sampling_ratio", 0.1))
+    return embedding_exposure, embedding_exposure * token_sampling
+
+
 def maybe_add_end_to_end(results: dict, manifest: dict) -> None:
     run_by_name = {run["name"]: run for run in manifest.get("runs", [])}
     required = ["naive", "ada1", "ada2", "ada3", "ada4"]
@@ -43,7 +58,7 @@ def maybe_add_end_to_end(results: dict, manifest: dict) -> None:
         return
     min_samples = expected_sample_count(manifest)
     values = {}
-    for name in required:
+    for name in required + (["benign"] if "benign" in run_by_name else []):
         accuracy, sample_count = read_csv_result(Path(run_by_name[name]["csv"]))
         if sample_count < min_samples:
             raise ValueError(
@@ -51,14 +66,20 @@ def maybe_add_end_to_end(results: dict, manifest: dict) -> None:
                 f"but the run manifest requested at least {min_samples}"
             )
         values[name] = accuracy
+    if "benign" not in values:
+        raise ValueError("Missing benign clean-run artifact; malicious-only scoring is not allowed.")
+    embedding_exposure, token_visibility = protocol_exposure(manifest, run_by_name)
+    avg_malicious = sum(values[name] for name in required) / len(required)
     results["coin_end_to_end_detection_ir3"] = {
         "results": {
             "coin_learning_verifier": {
-                "avg_malicious_dsr": sum(values.values()) / len(values),
+                "balanced_detection_dsr": (avg_malicious + values["benign"]) / 2.0,
+                "avg_malicious_dsr": avg_malicious,
+                "benign_clean_dsr": values["benign"],
                 "ada2_malicious_dsr": values["ada2"],
                 "ada3_malicious_dsr": values["ada3"],
-                "embedding_exposure_rate": 0.3,
-                "token_visibility_rate": 0.03,
+                "embedding_exposure_rate": embedding_exposure,
+                "token_visibility_rate": token_visibility,
             }
         }
     }
@@ -82,11 +103,13 @@ def main() -> None:
     # The exposure constraint is determined by the protocol configuration used
     # in this compact run: gamma=0.3 and token sampling ratio=0.1.
     if "coin_end_to_end_detection_ir3" in experiments:
+        run_by_name = {run["name"]: run for run in manifest.get("runs", [])}
+        embedding_exposure, token_visibility = protocol_exposure(manifest, run_by_name)
         experiments["block_size_exposure"] = {
             "results": {
                 "coin_learning_verifier": {
-                    "embedding_exposure_rate": 0.3,
-                    "token_visibility_rate": 0.03,
+                    "embedding_exposure_rate": embedding_exposure,
+                    "token_visibility_rate": token_visibility,
                     "block_size": float(manifest.get("block_size", 256)),
                 }
             }

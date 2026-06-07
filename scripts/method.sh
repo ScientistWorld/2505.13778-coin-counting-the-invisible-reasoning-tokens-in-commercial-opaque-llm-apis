@@ -11,7 +11,7 @@ set -e
 cd /home/user
 
 MAX_SAMPLES="${MAX_SAMPLES:-100}"
-INCLUDE_BENIGN="${INCLUDE_BENIGN:-0}"
+INCLUDE_BENIGN="${INCLUDE_BENIGN:-1}"
 
 EXTRA_ARGS=()
 if [ "${INCLUDE_BENIGN}" = "1" ]; then

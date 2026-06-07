@@ -1,11 +1,13 @@
 {
   "experiments": {
     "coin_end_to_end_detection_ir3": {
-      "description": "End-to-end CoIn detection of token inflation at IR=3.0 using the learning-based verifier.",
+      "description": "End-to-end CoIn detection of token inflation at IR=3.0 using the learning-based verifier, with clean no-inflation behavior included to prevent always-malicious detectors.",
       "weight": 0.7,
-      "primary_metric": "avg_malicious_dsr",
+      "primary_metric": "balanced_detection_dsr",
       "metrics": {
+        "balanced_detection_dsr": {"higher_is_better": true, "coefficient": 1.2},
         "avg_malicious_dsr": {"higher_is_better": true, "coefficient": 1.0},
+        "benign_clean_dsr": {"higher_is_better": true, "coefficient": 0.8},
         "ada2_malicious_dsr": {"higher_is_better": true, "coefficient": 0.4},
         "ada3_malicious_dsr": {"higher_is_better": true, "coefficient": 0.4},
         "embedding_exposure_rate": {"higher_is_better": false, "coefficient": -0.4},
@@ -14,7 +16,9 @@
       "results": {
         "coin_learning_verifier": {
           "type": "proposed",
+          "balanced_detection_dsr": 91.3,
           "avg_malicious_dsr": 94.7,
+          "benign_clean_dsr": 87.9,
           "ada2_malicious_dsr": 84.3,
           "ada3_malicious_dsr": 93.1,
           "embedding_exposure_rate": 0.38,

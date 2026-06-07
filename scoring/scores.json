@@ -3,7 +3,9 @@
     "coin_end_to_end_detection_ir3": {
       "results": {
         "coin_learning_verifier": {
+          "balanced_detection_dsr": 88.7,
           "avg_malicious_dsr": 95.9,
+          "benign_clean_dsr": 81.5,
           "ada2_malicious_dsr": 95.0,
           "ada3_malicious_dsr": 85.5,
           "embedding_exposure_rate": 0.3,
