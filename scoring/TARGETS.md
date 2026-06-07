@@ -12,4 +12,4 @@ Tests whether detection is achieved while revealing only a limited portion of th
 - **How to run**: `bash scripts/evaluate.sh` after producing CoIn method artifacts.
 
 ## Future Expansion
-The paper also reports standalone token-to-block and block-to-answer matching-head detection tables. They remain in `scoring/reference.json` as paper-reported context, but they are not active optimization targets until a future agent adds matching-head artifact generation and corresponding entries in `scoring/scores.json`.
+The paper also reports standalone token-to-block and block-to-answer matching-head detection tables. They remain in `scoring/reference.json` as paper-reported context, but they are not active optimization targets until a future agent adds matching-head artifact generation and corresponding entries in `scoring/scores.json`. The released benign end-to-end split can be generated with `INCLUDE_BENIGN=1 bash scripts/method.sh`, but it is not a scored target because the paper does not report a directly matching end-to-end benign DSR table value.

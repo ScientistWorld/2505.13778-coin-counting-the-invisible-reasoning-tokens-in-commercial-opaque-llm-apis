@@ -29,3 +29,7 @@ Job `653b722b-a4e` confirmed the full 1,000-sample setting is too slow for the o
 Initial job uses the released pretrained CoIn heads instead of training them from scratch. This preserves the paper's algorithm and uses official artifacts, but it is not yet a from-scratch reproduction. The first smoke test also scales evaluation from 1,000 to 5 examples per attack to validate the container and pipeline before running the full benchmark.
 
 The current core-claim attempt uses 200 examples per attack instead of the paper's 1,000-example evaluation split because the observed job timeout prevents the full five-attack matrix from completing. This scales evaluation size only; it does not replace the algorithm or attack procedure.
+
+## Continuation Audit
+
+The 2026-06-07 continuation audit found that the implementation is the official CoIn pipeline rather than a surrogate, `scripts/evaluate.sh` works standalone, and validation passes. I added an optional benign end-to-end run artifact using the released clean OpenR1-Math evaluation file already downloaded with the malicious attack files. It is intentionally not included in `scores.json` because `validate.py` requires scored experiments to exist in `reference.json`, and the paper does not report a directly matching end-to-end benign DSR table value.

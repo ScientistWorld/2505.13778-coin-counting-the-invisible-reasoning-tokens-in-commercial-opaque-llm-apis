@@ -29,4 +29,4 @@ do
 done
 
 rm -rf outputs/coin_pipeline
-MAX_SAMPLES="${MAX_SAMPLES:-200}" bash scripts/method.sh
+INCLUDE_BENIGN="${INCLUDE_BENIGN:-1}" MAX_SAMPLES="${MAX_SAMPLES:-200}" bash scripts/method.sh

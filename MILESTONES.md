@@ -9,5 +9,10 @@
 - Artifact-based evaluator reports average malicious DSR 95.9% with embedding exposure 0.30 and token visibility 0.03, supporting the paper's central detection-with-limited-exposure claim.
 - `python validate.py --compare` passes with import-separation checks.
 
+### [2026-06-07 07:10] - core_claim
+- Continuation audit confirmed the method uses the official CoIn semantic-head and DeepSets verifier pipeline, not a surrogate.
+- `scripts/evaluate.sh` works standalone and reads method-generated CSV artifacts.
+- Added optional benign split generation for `scripts/reproduce.sh`; it remains outside `scores.json` because the paper does not report a matching end-to-end benign reference number.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.

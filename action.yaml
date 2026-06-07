@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim
-notes: "Core CoIn claim reproduced with the official pipeline wrapper on five IR=3.0 attack variants; validation passes and scores include limited-exposure constraints."
+notes: "Run the official CoIn pipeline on 200 samples for five IR=3.0 malicious attacks plus the benign split, then validate artifact-based scoring."
