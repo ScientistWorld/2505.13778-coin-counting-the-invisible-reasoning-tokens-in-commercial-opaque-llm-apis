@@ -210,6 +210,36 @@ Evaluate on held-out reasoning examples with hidden reasoning split into fixed-s
 
 </details>
 
+### Iteration 4: gpt-5.5 (designer_stage_1)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 7 total (5 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-07 07:37] - core_claim
+- Continued from the reset audit state and rechecked the method, evaluator, scoring files, scripts, and briefing deliverables.
+- Confirmed the implementation uses the official CoIn pipeline rather than a surrogate, and `scripts/evaluate.sh` independently scores method CSV artifacts.
+- Added explicit benign evaluation-file checks to `scripts/run.sh` and `scripts/reproduce.sh`, matching the current balanced clean-plus-malicious scoring contract.
+
+### [2026-06-07 07:37] - method_runs
+- Audit found the existing output manifest was stale relative to the stricter evaluator because it lacked explicit protocol exposure fields.
+- Tightened `eval/summarize_coin_scores.py` to require `max_samples`, `probing_ratio`, and `token_sampling_ratio` in method artifacts.
+- Submitting a regeneration job before restoring `core_claim`.
+
+### [2026-06-07 08:14] - core_claim
+- Job `8f9eb3df-a1e` regenerated all CoIn artifacts under the stricter manifest contract with `max_samples=200`, `probing_ratio=0.3`, `token_sampling_ratio=0.1`, and the benign clean split included.
+- Reproduced the central claim with 88.7% balanced detection DSR versus the paper's 91.3%, 95.9% average malicious DSR versus 94.7%, and 81.5% benign clean DSR versus the no-inflation reference of 87.9%.
+- `python validate.py --compare` passes with artifact-based evaluation and exposure constraints recorded.
+
+### [2026-06-07 07:29] - core_claim
+- Ran the official CoIn learning-based verifier pipeline on the released OpenR1-Math IR=3.0 evaluation subset across all five malicious attack variants.
+- Reproduced the central detection claim with 88.7% balanced DSR, including 95.9% average malicious DSR and 81.5% benign clean DSR, while keeping the scored exposure constraints at 0.30 embedding exposure and 0.03 token visibility.
+- Verified the packaged scorer with `python validate.py --compare`; all structure, separation, and score checks pass.
+
+</details>
+
 
 ---
 
