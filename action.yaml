@@ -1,4 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
-notes: "Family-heldout split; 11 train metrics, 11 test metrics; balanced DSR train 89.92 vs test 86.88, avg malicious 98.33 vs 92.25; exposure constraints identical by protocol; no nulls."
+milestone: core_claim
+notes: "Re-run official CoIn core-claim method on 200 benign/all-five IR=3 attack examples, validate scores.json, then refresh train/test split scores from the fresh artifacts."
