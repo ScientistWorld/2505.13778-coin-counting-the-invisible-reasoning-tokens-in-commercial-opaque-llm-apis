@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: ""
+notes: "Improvements: added common train/test robustness metrics for worst malicious family and malicious-family spread; documented all reference metrics; added DESIGN_NOTES.md handoff. Notes: static checks passed; no train/test score stubs present."
