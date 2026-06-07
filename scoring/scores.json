@@ -15,6 +15,16 @@
         }
       }
     },
+    "merkle_quantity_verification": {
+      "results": {
+        "coin_merkle_quantity": {
+          "honest_proof_acceptance_rate": 100.0,
+          "tampered_proof_rejection_rate": 100.0,
+          "inflated_count_rejection_rate": 100.0,
+          "audited_token_fraction": 0.1015625
+        }
+      }
+    },
     "block_size_exposure": {
       "results": {
         "coin_learning_verifier": {
