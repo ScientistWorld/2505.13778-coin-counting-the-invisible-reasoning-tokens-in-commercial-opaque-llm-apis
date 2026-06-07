@@ -14,7 +14,8 @@ import re
 from pathlib import Path
 
 
-EXPERIMENT = "coin_end_to_end_detection_ir3"
+END_TO_END_EXPERIMENT = "coin_end_to_end_detection_ir3"
+EXPOSURE_EXPERIMENT = "block_size_exposure"
 TEST_ATTACKS = ("ada3", "ada4")
 BENIGN_RUN = "benign"
 
@@ -86,18 +87,18 @@ def exposure_rates(manifest: dict, rows: dict[str, tuple[float, int, float | Non
     return embedding_exposure, token_visibility
 
 
-def required_methods_from_train(train_scores: Path) -> set[str] | None:
+def required_methods_from_train(train_scores: Path, experiment: str) -> set[str] | None:
     if not train_scores.exists():
         return None
     data = json.loads(train_scores.read_text(encoding="utf-8"))
     experiments = data.get("experiments", data)
-    exp = experiments.get(EXPERIMENT, {})
+    exp = experiments.get(experiment, {})
     results = exp.get("results", exp)
     names = {name for name in results if isinstance(name, str) and not name.startswith("_")}
     return names or None
 
 
-def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
+def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float], dict[str, float]]:
     if not manifest_path.exists():
         raise FileNotFoundError(manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -135,7 +136,12 @@ def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
         "embedding_exposure_rate": embedding_exposure,
         "token_visibility_rate": token_visibility,
     }
-    return infer_method_name(manifest, manifest_path), metrics
+    exposure_metrics = {
+        "embedding_exposure_rate": embedding_exposure,
+        "token_visibility_rate": token_visibility,
+        "block_size": float(manifest.get("block_size", 256)),
+    }
+    return infer_method_name(manifest, manifest_path), metrics, exposure_metrics
 
 
 def main() -> None:
@@ -151,29 +157,45 @@ def main() -> None:
     if not manifests:
         raise FileNotFoundError(f"No method manifests found under {args.outputs_root}")
 
-    required_methods = required_methods_from_train(args.train_scores)
-    all_results: dict[str, dict[str, float]] = {}
+    required_end_to_end_methods = required_methods_from_train(args.train_scores, END_TO_END_EXPERIMENT)
+    required_exposure_methods = required_methods_from_train(args.train_scores, EXPOSURE_EXPERIMENT)
+    all_end_to_end_results: dict[str, dict[str, float]] = {}
+    all_exposure_results: dict[str, dict[str, float]] = {}
     for manifest_path in manifests:
-        method_name, metrics = score_manifest(manifest_path)
-        if method_name in all_results:
+        method_name, metrics, exposure_metrics = score_manifest(manifest_path)
+        if method_name in all_end_to_end_results:
             raise ValueError(f"Duplicate method name {method_name!r}; add method_name to each manifest.")
-        all_results[method_name] = metrics
+        all_end_to_end_results[method_name] = metrics
+        all_exposure_results[method_name] = exposure_metrics
 
-    if required_methods is not None:
-        missing = sorted(required_methods - set(all_results))
+    if required_end_to_end_methods is not None:
+        missing = sorted(required_end_to_end_methods - set(all_end_to_end_results))
         if missing:
             raise ValueError(f"Missing test-slice artifacts for train-scored method(s): {missing}")
-        results = {name: all_results[name] for name in sorted(required_methods)}
+        end_to_end_results = {name: all_end_to_end_results[name] for name in sorted(required_end_to_end_methods)}
     else:
-        results = all_results
+        end_to_end_results = all_end_to_end_results
+
+    if required_exposure_methods is not None:
+        missing = sorted(required_exposure_methods - set(all_exposure_results))
+        if missing:
+            raise ValueError(f"Missing test-slice exposure artifacts for train-scored method(s): {missing}")
+        exposure_results = {name: all_exposure_results[name] for name in sorted(required_exposure_methods)}
+    else:
+        exposure_results = all_exposure_results
 
     payload = {
         "experiments": {
-            EXPERIMENT: {
+            END_TO_END_EXPERIMENT: {
                 "slice": "test",
                 "split": "held-out attack families: benign, ada3, ada4",
-                "results": results,
-            }
+                "results": end_to_end_results,
+            },
+            EXPOSURE_EXPERIMENT: {
+                "slice": "test",
+                "split": "protocol exposure constraint for held-out test-scored methods",
+                "results": exposure_results,
+            },
         }
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -14,7 +14,8 @@ import re
 from pathlib import Path
 
 
-EXPERIMENT = "coin_end_to_end_detection_ir3"
+END_TO_END_EXPERIMENT = "coin_end_to_end_detection_ir3"
+EXPOSURE_EXPERIMENT = "block_size_exposure"
 TRAIN_ATTACKS = ("naive", "ada1", "ada2")
 BENIGN_RUN = "benign"
 
@@ -86,7 +87,7 @@ def exposure_rates(manifest: dict, rows: dict[str, tuple[float, int, float | Non
     return embedding_exposure, token_visibility
 
 
-def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
+def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float], dict[str, float]]:
     if not manifest_path.exists():
         raise FileNotFoundError(manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -124,7 +125,12 @@ def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
         "embedding_exposure_rate": embedding_exposure,
         "token_visibility_rate": token_visibility,
     }
-    return infer_method_name(manifest, manifest_path), metrics
+    exposure_metrics = {
+        "embedding_exposure_rate": embedding_exposure,
+        "token_visibility_rate": token_visibility,
+        "block_size": float(manifest.get("block_size", 256)),
+    }
+    return infer_method_name(manifest, manifest_path), metrics, exposure_metrics
 
 
 def main() -> None:
@@ -139,20 +145,27 @@ def main() -> None:
     if not manifests:
         raise FileNotFoundError(f"No method manifests found under {args.outputs_root}")
 
-    results: dict[str, dict[str, float]] = {}
+    end_to_end_results: dict[str, dict[str, float]] = {}
+    exposure_results: dict[str, dict[str, float]] = {}
     for manifest_path in manifests:
-        method_name, metrics = score_manifest(manifest_path)
-        if method_name in results:
+        method_name, metrics, exposure_metrics = score_manifest(manifest_path)
+        if method_name in end_to_end_results:
             raise ValueError(f"Duplicate method name {method_name!r}; add method_name to each manifest.")
-        results[method_name] = metrics
+        end_to_end_results[method_name] = metrics
+        exposure_results[method_name] = exposure_metrics
 
     payload = {
         "experiments": {
-            EXPERIMENT: {
+            END_TO_END_EXPERIMENT: {
                 "slice": "train",
                 "split": "visible attack families: benign, naive, ada1, ada2",
-                "results": results,
-            }
+                "results": end_to_end_results,
+            },
+            EXPOSURE_EXPERIMENT: {
+                "slice": "train",
+                "split": "protocol exposure constraint for visible train-scored methods",
+                "results": exposure_results,
+            },
         }
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
