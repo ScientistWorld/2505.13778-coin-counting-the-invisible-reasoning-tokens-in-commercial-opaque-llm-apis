@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -18,6 +18,11 @@
 - Job `8f9eb3df-a1e` regenerated all CoIn artifacts under the stricter manifest contract with `max_samples=200`, `probing_ratio=0.3`, `token_sampling_ratio=0.1`, and the benign clean split included.
 - Reproduced the central claim with 88.7% balanced detection DSR versus the paper's 91.3%, 95.9% average malicious DSR versus 94.7%, and 81.5% benign clean DSR versus the no-inflation reference of 87.9%.
 - `python validate.py --compare` passes with artifact-based evaluation and exposure constraints recorded.
+
+### [2026-06-07 08:47] - method_runs
+- Tightened the scoring contract so evaluators compute DSR from per-sample prediction artifacts instead of trusting method-reported aggregate accuracy.
+- Switched the CoIn wrapper to the official learned-verifier `other_metric` entrypoint, which preserves the same audit algorithm while also emitting per-sample validation rounds and block counts for realized AER.
+- Submitting a regeneration job because existing artifacts predate the per-sample prediction and realized-exposure contract.
 
 ### [2026-06-07 07:29] - core_claim
 - Ran the official CoIn learning-based verifier pipeline on the released OpenR1-Math IR=3.0 evaluation subset across all five malicious attack variants.

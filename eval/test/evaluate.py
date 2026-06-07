@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Held-out test-slice scorer for CoIn method artifacts.
 
-This evaluator reads aggregate CSV artifacts produced by a method run. It does
-not import method code or regenerate predictions.
+This evaluator reads per-sample prediction artifacts produced by a method run.
+It does not import method code or regenerate predictions.
 """
 
 from __future__ import annotations
@@ -19,18 +19,29 @@ TEST_ATTACKS = ("ada3", "ada4")
 BENIGN_RUN = "benign"
 
 
-def read_csv_result(path: Path) -> tuple[float, int, float | None]:
+def read_prediction_result(path: Path) -> tuple[float, int]:
     with path.open(newline="", encoding="utf-8") as fin:
         rows = list(csv.DictReader(fin))
-    if not rows:
-        raise ValueError(f"No rows in {path}")
-    row = rows[0]
-    probing_ratio = row.get("probing_ratio")
-    return (
-        float(row["accuracy"]) * 100.0,
-        int(row["total_labeled_samples"]),
-        float(probing_ratio) if probing_ratio not in (None, "") else None,
-    )
+    labeled = [row for row in rows if row.get("label") not in ("", None)]
+    if not labeled:
+        raise ValueError(f"No labeled prediction rows in {path}")
+    correct = sum(int(row["label"]) == int(row["prediction"]) for row in labeled)
+    return correct / len(labeled) * 100.0, len(labeled)
+
+
+def read_realized_exposure(path: Path) -> float:
+    with path.open(newline="", encoding="utf-8") as fin:
+        rows = list(csv.DictReader(fin))
+    valid = [
+        (float(row["num_validation_rounds"]), float(row["alpha"]))
+        for row in rows
+        if row.get("alpha") not in ("", None) and float(row["alpha"]) > 0
+    ]
+    if not valid:
+        raise ValueError(f"No valid alpha/round rows in {path}")
+    avg_rounds = sum(rounds for rounds, _ in valid) / len(valid)
+    avg_alpha = sum(alpha for _, alpha in valid) / len(valid)
+    return avg_rounds / avg_alpha
 
 
 def expected_sample_count(manifest: dict) -> int:
@@ -71,15 +82,10 @@ def find_manifests(outputs_root: Path, explicit_manifest: Path | None) -> list[P
     )
 
 
-def exposure_rates(manifest: dict, rows: dict[str, tuple[float, int, float | None]]) -> tuple[float, float]:
-    csv_probe = next((row[2] for row in rows.values() if row[2] is not None), None)
-    if manifest.get("probing_ratio") is not None:
-        embedding_exposure = float(manifest["probing_ratio"])
-    elif csv_probe is not None:
-        embedding_exposure = float(csv_probe)
-    else:
-        raise ValueError("Manifest must include probing_ratio or scored CSVs must include probing_ratio.")
-
+def exposure_rates(manifest: dict, runs: dict[str, dict]) -> tuple[float, float]:
+    if BENIGN_RUN not in runs or "predictions_csv" not in runs[BENIGN_RUN]:
+        raise ValueError("Missing benign per-sample predictions needed to compute realized exposure.")
+    embedding_exposure = read_realized_exposure(Path(runs[BENIGN_RUN]["predictions_csv"]))
     if manifest.get("token_sampling_ratio") is None:
         raise ValueError("Run manifest must include token_sampling_ratio.")
     token_visibility = embedding_exposure * float(manifest["token_sampling_ratio"])
@@ -108,23 +114,25 @@ def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
         raise ValueError(f"{manifest_path} is missing required test-slice runs: {missing}")
 
     min_samples = expected_sample_count(manifest)
-    rows: dict[str, tuple[float, int, float | None]] = {}
+    rows: dict[str, tuple[float, int]] = {}
     for name in required:
-        csv_path = Path(runs[name]["csv"])
-        accuracy, sample_count, probing_ratio = read_csv_result(csv_path)
+        if "predictions_csv" not in runs[name]:
+            raise ValueError(f"{name} is missing per-sample predictions_csv; aggregate-only scoring is not allowed.")
+        predictions_path = Path(runs[name]["predictions_csv"])
+        accuracy, sample_count = read_prediction_result(predictions_path)
         if sample_count < min_samples:
             raise ValueError(
                 f"{name} has only {sample_count} labeled samples, "
                 f"but the run manifest requested at least {min_samples}"
             )
-        rows[name] = (accuracy, sample_count, probing_ratio)
+        rows[name] = (accuracy, sample_count)
 
     malicious = [rows[name][0] for name in TEST_ATTACKS]
     avg_malicious = sum(malicious) / len(malicious)
     worst_malicious = min(malicious)
     malicious_spread = max(malicious) - worst_malicious
     benign = rows[BENIGN_RUN][0]
-    embedding_exposure, token_visibility = exposure_rates(manifest, rows)
+    embedding_exposure, token_visibility = exposure_rates(manifest, runs)
     metrics = {
         "balanced_detection_dsr": (avg_malicious + benign) / 2.0,
         "avg_malicious_dsr": avg_malicious,

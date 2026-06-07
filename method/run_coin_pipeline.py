@@ -71,6 +71,7 @@ def main() -> None:
 
     args.outputs.mkdir(parents=True, exist_ok=True)
     manifest = {
+        "method_name": "coin_learning_verifier",
         "block_size": args.block_size,
         "ratio": args.ratio,
         "max_samples": args.max_samples,
@@ -87,7 +88,7 @@ def main() -> None:
 
     common = [
         sys.executable,
-        "main_learned_verify_efficient_acc.py",
+        "main_learned_verify_efficient_other_metric.py",
         "--model_a_dir",
         str(model_a),
         "--model_b_dir",
@@ -112,8 +113,32 @@ def main() -> None:
             repo_eval_root / "benign" / f"{args.block_size}_output_test_OpenR1-Math-220k_1000.json",
         )
         out_csv = args.outputs / "benign_learned.csv"
-        run_one(common + ["--data_path", str(benign), "--csv_output_path", str(out_csv)], pipeline_dir)
-        manifest["runs"].append({"name": "benign", "kind": "benign", "csv": str(out_csv), "data": str(benign)})
+        rounds_csv = args.outputs / "benign_rounds.csv"
+        predictions_csv = args.outputs / "benign_predictions.csv"
+        run_one(
+            common
+            + [
+                "--data_path",
+                str(benign),
+                "--accuracy_csv_output_path",
+                str(out_csv),
+                "--rounds_csv_output_path",
+                str(rounds_csv),
+                "--predictions_csv_output_path",
+                str(predictions_csv),
+            ],
+            pipeline_dir,
+        )
+        manifest["runs"].append(
+            {
+                "name": "benign",
+                "kind": "benign",
+                "csv": str(out_csv),
+                "rounds_csv": str(rounds_csv),
+                "predictions_csv": str(predictions_csv),
+                "data": str(benign),
+            }
+        )
 
     for attack_name, attack_dir in ATTACKS.items():
         data_path = choose_data_path(
@@ -124,9 +149,31 @@ def main() -> None:
             repo_eval_root / "malicious" / attack_dir / f"data_cs{args.block_size}_ratio{args.ratio}.json",
         )
         out_csv = args.outputs / f"{attack_name}_learned.csv"
-        run_one(common + ["--data_path", str(data_path), "--csv_output_path", str(out_csv)], pipeline_dir)
+        rounds_csv = args.outputs / f"{attack_name}_rounds.csv"
+        predictions_csv = args.outputs / f"{attack_name}_predictions.csv"
+        run_one(
+            common
+            + [
+                "--data_path",
+                str(data_path),
+                "--accuracy_csv_output_path",
+                str(out_csv),
+                "--rounds_csv_output_path",
+                str(rounds_csv),
+                "--predictions_csv_output_path",
+                str(predictions_csv),
+            ],
+            pipeline_dir,
+        )
         manifest["runs"].append(
-            {"name": attack_name, "kind": "malicious", "csv": str(out_csv), "data": str(data_path)}
+            {
+                "name": attack_name,
+                "kind": "malicious",
+                "csv": str(out_csv),
+                "rounds_csv": str(rounds_csv),
+                "predictions_csv": str(predictions_csv),
+                "data": str(data_path),
+            }
         )
 
     manifest_path = args.outputs / "manifest.json"

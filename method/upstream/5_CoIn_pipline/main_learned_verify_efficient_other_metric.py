@@ -318,6 +318,7 @@ if __name__ == "__main__":
     parser.add_argument("--data_path", type=str, required=True)
     parser.add_argument("--accuracy_csv_output_path", type=str, required=True, help="Path to save the accuracy CSV results") # MODIFIED: More specific name
     parser.add_argument("--rounds_csv_output_path", type=str, required=True, help="Path to save the average validation rounds CSV results") # NEW: For average rounds
+    parser.add_argument("--predictions_csv_output_path", type=str, default=None, help="Optional path to save per-sample predictions for external evaluation.")
     parser.add_argument("--token_ratio", type=float, default=0.1, help="Theta: Ratio of tokens to sample within a block for model A.")
     
     parser.add_argument("--verification_thresholds", type=float, nargs='+', required=True, help="List of verification thresholds to test.")
@@ -363,6 +364,7 @@ if __name__ == "__main__":
 
     accuracy_results_for_csv = []
     avg_rounds_results_for_csv = [] # NEW: List to store average rounds data
+    prediction_rows = []
 
     print(f"\n⚙️ Starting multi-parameter validation loop for {len(args.verification_thresholds)} thresholds and {len(args.probing_ratios)} probing ratios...")
     
@@ -374,7 +376,7 @@ if __name__ == "__main__":
             total_labeled_samples = 0
             total_validation_rounds_for_combo = 0 # NEW: Accumulator for rounds for this param combo
             
-            for sample_data in preprocessed_samples: # Iterate through all preprocessed samples
+            for sample_index, sample_data in enumerate(preprocessed_samples): # Iterate through all preprocessed samples
                 label = sample_data["label"]
                 
                 # Get the prediction AND number of rounds for this sample
@@ -383,6 +385,15 @@ if __name__ == "__main__":
                 )
                 
                 total_validation_rounds_for_combo += num_rounds_this_sample # NEW: Accumulate rounds
+                prediction_rows.append({
+                    "sample_index": sample_index,
+                    "verification_threshold": v_thresh,
+                    "probing_ratio": p_ratio,
+                    "label": "" if label is None else int(label),
+                    "prediction": int(pred_is_sufficient),
+                    "num_validation_rounds": num_rounds_this_sample,
+                    "alpha": sample_data["alpha"],
+                })
 
                 # Accuracy calculation (only for labeled samples)
                 if label is not None:
@@ -431,6 +442,14 @@ if __name__ == "__main__":
         print(f"\n✅ Average validation rounds for different combinations saved to {args.rounds_csv_output_path}")
     else:
         print("\n⚠️ No average rounds results to save to CSV. Check data or parameters.")
+
+    if args.predictions_csv_output_path and prediction_rows:
+        fieldnames_predictions = prediction_rows[0].keys()
+        with open(args.predictions_csv_output_path, "w", newline='', encoding="utf-8") as fout_csv_predictions:
+            writer = csv.DictWriter(fout_csv_predictions, fieldnames=fieldnames_predictions)
+            writer.writeheader()
+            writer.writerows(prediction_rows)
+        print(f"\n✅ Per-sample predictions saved to {args.predictions_csv_output_path}")
 
 
     print("\n----- Multi-Parameter Validation Summary (Accuracy) -----")

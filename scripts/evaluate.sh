@@ -26,6 +26,12 @@ cd /home/user
 
 mkdir -p scoring
 
+if [ $# -gt 0 ] && [ -f "$1" ]; then
+  MANIFEST="$1"
+else
+  MANIFEST="/home/user/outputs/coin_pipeline/manifest.json"
+fi
+
 python eval/summarize_coin_scores.py \
-  --manifest /home/user/outputs/coin_pipeline/manifest.json \
+  --manifest "${MANIFEST}" \
   --output /home/user/scoring/scores.json

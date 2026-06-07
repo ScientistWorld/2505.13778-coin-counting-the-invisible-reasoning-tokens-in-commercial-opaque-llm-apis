@@ -17,6 +17,6 @@ done
 
 rm -rf outputs/coin_pipeline
 INCLUDE_BENIGN=1 MAX_SAMPLES="${MAX_SAMPLES:-200}" bash scripts/method.sh
-python validate.py --compare
 bash scripts/evaluate_train.sh /home/user/checkpoints
 bash scripts/evaluate_test.sh /home/user/checkpoints
+python validate.py --compare

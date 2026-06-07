@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
-milestone: core_claim
-notes: "Tightened download.sh required artifact checks, removed commented fetch commands, and verified public HF paths resolve."
+milestone: method_runs
+notes: "Regenerate CoIn artifacts with per-sample prediction CSVs and realized AER scoring, then run main/train/test evaluation and validate."

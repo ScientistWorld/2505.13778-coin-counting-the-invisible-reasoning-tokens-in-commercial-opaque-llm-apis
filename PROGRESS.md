@@ -26,6 +26,8 @@ Job `880edbf6-b3f` also validates the final `scripts/run.sh` path used by the sc
 
 Job `8f9eb3df-a1e` validates the same scheduler path after stricter artifact metadata enforcement. No further fixes are needed for the packaged core-claim environment.
 
+Current submission update on 2026-06-07 08:47: the evaluator has been tightened again to require per-sample prediction artifacts and to compute realized AER from the number of validation rounds over available blocks. Existing artifacts predate this contract, so the active milestone is temporarily `method_runs` until the submitted regeneration job writes the new prediction CSVs, rounds metadata, scores, split scores, and passes `python validate.py --compare`.
+
 ## Issues
 
 The complete HuggingFace CoIn auditing dataset mirror hit unauthenticated rate limits after partially downloading large training files. The required pretrained model package downloaded successfully. The runner now uses the full released OpenR1-Math CoIn pipeline evaluation subset from HuggingFace for the core claim and falls back to the compact repository fixtures only when the downloaded subset is absent.
@@ -39,6 +41,8 @@ Continuation audit on 2026-06-07 found that `scripts/run.sh` and `scripts/reprod
 The same audit found that existing artifacts were generated before `token_sampling_ratio` and `probing_ratio` were written to the manifest, and the evaluator still allowed fallback defaults. `eval/summarize_coin_scores.py` now rejects manifests without positive `max_samples`, `probing_ratio`, and `token_sampling_ratio`. A regeneration job is required before restoring `core_claim` under this stricter evaluator.
 
 Regeneration job `8f9eb3df-a1e` resolved the stale-artifact issue. The current manifest contains explicit `max_samples=200`, `probing_ratio=0.3`, `token_sampling_ratio=0.1`, and `verification_threshold=0.5`.
+
+Continuation audit on 2026-06-07 found that aggregate accuracy CSVs were too easy for future methods to spoof and that exposure was reported as the initial sampling ratio rather than realized AER. `method/upstream/5_CoIn_pipline/main_learned_verify_efficient_other_metric.py` now writes per-sample predictions with labels, decisions, validation rounds, and alpha; `eval/` computes all DSR values from those rows and computes exposure from the benign clean run.
 
 Job `653b722b-a4e` confirmed the full 1,000-sample setting is too slow for the observed one-hour scheduler timeout: the first attack reached only 985/1000 preprocessing steps after about 20 minutes, implying roughly 100 minutes for all five attacks. The next run scales only the number of evaluated samples to 200 per attack while preserving the official CoIn pipeline, all five attack types, block size 256, token ratio 0.1, probing ratio 0.3, and learned verifier threshold 0.5.
 
