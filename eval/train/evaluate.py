@@ -110,11 +110,15 @@ def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
 
     malicious = [rows[name][0] for name in TRAIN_ATTACKS]
     avg_malicious = sum(malicious) / len(malicious)
+    worst_malicious = min(malicious)
+    malicious_spread = max(malicious) - worst_malicious
     benign = rows[BENIGN_RUN][0]
     embedding_exposure, token_visibility = exposure_rates(manifest, rows)
     metrics = {
         "balanced_detection_dsr": (avg_malicious + benign) / 2.0,
         "avg_malicious_dsr": avg_malicious,
+        "worst_malicious_dsr": worst_malicious,
+        "malicious_dsr_spread": malicious_spread,
         "benign_clean_dsr": benign,
         "ada2_malicious_dsr": rows["ada2"][0],
         "embedding_exposure_rate": embedding_exposure,
