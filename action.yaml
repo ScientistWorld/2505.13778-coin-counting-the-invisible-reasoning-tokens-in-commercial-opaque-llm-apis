@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Regenerate CoIn artifacts after tightening evaluator to require explicit max_samples, probing_ratio, token_sampling_ratio, and benign clean-run outputs."
+action: done
+milestone: core_claim
+notes: "Strict-regeneration job 8f9eb3df-a1e completed successfully. The official CoIn learning-based verifier reproduces the core claim with balanced detection DSR 88.7 vs paper 91.3, includes benign and exposure constraints, and python validate.py --compare passes."

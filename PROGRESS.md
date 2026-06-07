@@ -14,6 +14,8 @@ Core-claim job `86a82f56-126` ran 200 downloaded examples for each malicious att
 
 Continuation job `880edbf6-b3f` reran the packaged reproduction path with the benign split enabled. It reproduced the same malicious results and generated `outputs/coin_pipeline/benign_learned.csv` with 81.5% benign accuracy on 200 clean OpenR1-Math examples. The evaluator now includes this clean-run artifact in the primary balanced detection score so an always-malicious detector cannot satisfy the benchmark. The job ended with `python validate.py --compare` passing.
 
+Strict-regeneration job `8f9eb3df-a1e` reran `scripts/run.sh` after the evaluator was tightened to reject stale manifests without explicit `max_samples`, `probing_ratio`, and `token_sampling_ratio` fields. It completed successfully, regenerated all benign and malicious CSV artifacts, wrote a fresh `outputs/coin_pipeline/manifest.json`, and produced the same core scores: balanced detection DSR 88.7, average malicious DSR 95.9, benign clean DSR 81.5, embedding exposure 0.3, token visibility 0.03, and block size 256. The final `python validate.py --compare` check passes.
+
 ## Remaining
 
 The reusable environment reaches `core_claim`. Higher milestones would require either scheduler support for the full 1,000-sample five-attack matrix or additional artifact generation for the standalone token-to-block and block-to-answer matching-head tables.
@@ -21,6 +23,8 @@ The reusable environment reaches `core_claim`. Higher milestones would require e
 Final validation on 2026-06-07: `python validate.py --compare` passes. The active `scores.json` includes the benefit metric (`avg_malicious_dsr`), the clean-benign constraint (`benign_clean_dsr`), and exposure constraints (`embedding_exposure_rate`, `token_visibility_rate`) for the core claim.
 
 Job `880edbf6-b3f` also validates the final `scripts/run.sh` path used by the scheduler: it clears stale CoIn outputs, runs the official pipeline on 200 examples per split, writes the manifest and score file, and executes the repository validator.
+
+Job `8f9eb3df-a1e` validates the same scheduler path after stricter artifact metadata enforcement. No further fixes are needed for the packaged core-claim environment.
 
 ## Issues
 
@@ -33,6 +37,8 @@ The same audit found that malicious-only scoring could be beaten by a trivial al
 Continuation audit on 2026-06-07 found that `scripts/run.sh` and `scripts/reproduce.sh` checked for the five malicious files but not the benign file required by current scoring. Both scripts now check for the benign file before launching the method.
 
 The same audit found that existing artifacts were generated before `token_sampling_ratio` and `probing_ratio` were written to the manifest, and the evaluator still allowed fallback defaults. `eval/summarize_coin_scores.py` now rejects manifests without positive `max_samples`, `probing_ratio`, and `token_sampling_ratio`. A regeneration job is required before restoring `core_claim` under this stricter evaluator.
+
+Regeneration job `8f9eb3df-a1e` resolved the stale-artifact issue. The current manifest contains explicit `max_samples=200`, `probing_ratio=0.3`, `token_sampling_ratio=0.1`, and `verification_threshold=0.5`.
 
 Job `653b722b-a4e` confirmed the full 1,000-sample setting is too slow for the observed one-hour scheduler timeout: the first attack reached only 985/1000 preprocessing steps after about 20 minutes, implying roughly 100 minutes for all five attacks. The next run scales only the number of evaluated samples to 200 per attack while preserving the official CoIn pipeline, all five attack types, block size 256, token ratio 0.1, probing ratio 0.3, and learned verifier threshold 0.5.
 
