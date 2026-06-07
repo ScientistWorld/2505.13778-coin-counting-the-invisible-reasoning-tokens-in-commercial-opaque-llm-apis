@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "CPU post-hoc train/test scoring over existing CoIn final artifacts; writes scoring/scores_train.json and scoring/scores_test.json."
+notes: "Family-heldout split; 11 train metrics, 11 test metrics; balanced DSR train 89.92 vs test 86.88, avg malicious 98.33 vs 92.25; exposure constraints identical by protocol; no nulls."
