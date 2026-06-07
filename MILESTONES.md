@@ -22,5 +22,10 @@
 - Full-run attempt `c714a7db-657` exited successfully but revealed that the repo-bundled malicious fixtures contain only 10 examples per attack even when `MAX_SAMPLES=1000`.
 - Downloaded the full public OpenR1-Math CoIn pipeline evaluation subset from HuggingFace and rewired the method runner to prefer it.
 
+### [2026-06-07 00:00] - method_runs
+- Audited the continuation workspace and confirmed the method is the official CoIn pipeline, not a surrogate: released matching heads, learned DeepSets verifier, token/block embedding relevance scoring, and the official multi-round CoIn evaluation script are used.
+- Found the current scored artifacts were still mixed with 10-example fallback runs for `ada3` and `ada4`, so they do not support `core_claim`.
+- Tightened the evaluator to reject attack CSVs with fewer labeled samples than the manifest requested, and kept the next step as a full 1,000-sample refresh.
+
 ## Stop Justification
 - Completed at milestone `method_runs`.

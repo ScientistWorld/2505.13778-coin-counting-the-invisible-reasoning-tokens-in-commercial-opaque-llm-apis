@@ -22,12 +22,18 @@ ATTACK_TO_METRIC = {
 }
 
 
-def csv_accuracy(path: Path) -> float:
+def read_csv_result(path: Path) -> tuple[float, int]:
     with path.open(newline="", encoding="utf-8") as fin:
         rows = list(csv.DictReader(fin))
     if not rows:
         raise ValueError(f"No rows in {path}")
-    return float(rows[0]["accuracy"]) * 100.0
+    row = rows[0]
+    return float(row["accuracy"]) * 100.0, int(row["total_labeled_samples"])
+
+
+def expected_sample_count(manifest: dict) -> int:
+    max_samples = int(manifest.get("max_samples") or 0)
+    return max_samples if max_samples > 0 else 1
 
 
 def maybe_add_end_to_end(results: dict, manifest: dict) -> None:
@@ -35,7 +41,16 @@ def maybe_add_end_to_end(results: dict, manifest: dict) -> None:
     required = ["naive", "ada1", "ada2", "ada3", "ada4"]
     if not all(name in run_by_name for name in required):
         return
-    values = {name: csv_accuracy(Path(run_by_name[name]["csv"])) for name in required}
+    min_samples = expected_sample_count(manifest)
+    values = {}
+    for name in required:
+        accuracy, sample_count = read_csv_result(Path(run_by_name[name]["csv"]))
+        if sample_count < min_samples:
+            raise ValueError(
+                f"{name} has only {sample_count} labeled samples, "
+                f"but the run manifest requested at least {min_samples}"
+            )
+        values[name] = accuracy
     results["coin_end_to_end_detection_ir3"] = {
         "results": {
             "coin_learning_verifier": {

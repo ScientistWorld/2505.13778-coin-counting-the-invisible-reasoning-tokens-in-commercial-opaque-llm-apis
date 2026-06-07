@@ -8,6 +8,8 @@ Read the paper and cloned the official CoIn implementation into `method/upstream
 
 Smoke job `385d8774-03d` ran 5 examples for each of the five malicious attack variants. The generated `scoring/scores.json` reports average malicious DSR 96.0, Ada2 DSR 100.0, Ada3 DSR 80.0, embedding exposure rate 0.3, token visibility rate 0.03, and block size 256. Full-run attempt `c714a7db-657` exited successfully but showed that the repo-bundled malicious fixtures contain only 10 examples per attack. These small-sample values establish that the official algorithm and evaluator run, but they are not yet sufficient for the core claim.
 
+Continuation audit on 2026-06-07 found the current artifact set is mixed: `naive`, `ada1`, and `ada2` have 1,000 scored examples, while `ada3` and `ada4` still come from 10-example fallback fixtures. The evaluator now rejects this state instead of writing scores for it.
+
 ## Remaining
 
 Run the full 1,000-sample OpenR1-Math evaluation from `data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline` for the `core_claim`. Expand later to standalone matching-head tables if budget allows.
@@ -15,6 +17,8 @@ Run the full 1,000-sample OpenR1-Math evaluation from `data/downloads/CoIn-Audit
 ## Issues
 
 The complete HuggingFace CoIn auditing dataset mirror hit unauthenticated rate limits after partially downloading large training files. The required pretrained model package downloaded successfully. The runner now uses the full released OpenR1-Math CoIn pipeline evaluation subset from HuggingFace for the core claim and falls back to the compact repository fixtures only when the downloaded subset is absent.
+
+The previous evaluator trusted whatever CSVs were listed in the manifest, so a stale mixed run could appear as a valid 1,000-sample result. `eval/summarize_coin_scores.py` now checks each attack CSV's `total_labeled_samples` against the manifest's requested `max_samples`, and `scripts/run.sh`/`scripts/reproduce.sh` clear stale output directories before running.
 
 ## Deviations from Paper
 
