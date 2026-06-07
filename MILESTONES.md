@@ -27,5 +27,9 @@
 - Found the current scored artifacts were still mixed with 10-example fallback runs for `ada3` and `ada4`, so they do not support `core_claim`.
 - Tightened the evaluator to reject attack CSVs with fewer labeled samples than the manifest requested, and kept the next step as a full 1,000-sample refresh.
 
+### [2026-06-07 00:00] - method_runs
+- Cancelled job `653b722b-a4e` after logs showed the first 1,000-sample attack would take about 20 minutes, making the five-attack matrix exceed the observed one-hour scheduler timeout.
+- Scaled the next submitted evaluation to 200 samples per attack while preserving the official CoIn computation and all attack categories.
+
 ## Stop Justification
 - Completed at milestone `method_runs`.

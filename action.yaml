@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run the full OpenR1-Math IR=3.0 CoIn evaluation with stale outputs cleared and stricter scoring that rejects any attack with fewer than 1,000 labeled samples."
+notes: "Run the official CoIn OpenR1-Math IR=3.0 five-attack matrix scaled to 200 samples per attack after the 1,000-sample matrix exceeded the observed one-hour job timeout."

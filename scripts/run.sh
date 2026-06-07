@@ -24,5 +24,5 @@ do
 done
 
 rm -rf outputs/coin_pipeline
-MAX_SAMPLES="${MAX_SAMPLES:-1000}" bash scripts/method.sh
+MAX_SAMPLES="${MAX_SAMPLES:-200}" bash scripts/method.sh
 python validate.py --compare

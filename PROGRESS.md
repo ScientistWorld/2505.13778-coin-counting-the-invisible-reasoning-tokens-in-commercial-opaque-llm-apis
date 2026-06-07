@@ -12,7 +12,7 @@ Continuation audit on 2026-06-07 found the current artifact set is mixed: `naive
 
 ## Remaining
 
-Run the full 1,000-sample OpenR1-Math evaluation from `data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline` for the `core_claim`. Expand later to standalone matching-head tables if budget allows.
+Run the scaled 200-sample-per-attack OpenR1-Math evaluation from `data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline` for the `core_claim`. Expand later to the full 1,000 samples per attack or standalone matching-head tables if scheduler time allows.
 
 ## Issues
 
@@ -20,6 +20,10 @@ The complete HuggingFace CoIn auditing dataset mirror hit unauthenticated rate l
 
 The previous evaluator trusted whatever CSVs were listed in the manifest, so a stale mixed run could appear as a valid 1,000-sample result. `eval/summarize_coin_scores.py` now checks each attack CSV's `total_labeled_samples` against the manifest's requested `max_samples`, and `scripts/run.sh`/`scripts/reproduce.sh` clear stale output directories before running.
 
+Job `653b722b-a4e` confirmed the full 1,000-sample setting is too slow for the observed one-hour scheduler timeout: the first attack reached only 985/1000 preprocessing steps after about 20 minutes, implying roughly 100 minutes for all five attacks. The next run scales only the number of evaluated samples to 200 per attack while preserving the official CoIn pipeline, all five attack types, block size 256, token ratio 0.1, probing ratio 0.3, and learned verifier threshold 0.5.
+
 ## Deviations from Paper
 
 Initial job uses the released pretrained CoIn heads instead of training them from scratch. This preserves the paper's algorithm and uses official artifacts, but it is not yet a from-scratch reproduction. The first smoke test also scales evaluation from 1,000 to 5 examples per attack to validate the container and pipeline before running the full benchmark.
+
+The current core-claim attempt uses 200 examples per attack instead of the paper's 1,000-example evaluation split because the observed job timeout prevents the full five-attack matrix from completing. This scales evaluation size only; it does not replace the algorithm or attack procedure.
