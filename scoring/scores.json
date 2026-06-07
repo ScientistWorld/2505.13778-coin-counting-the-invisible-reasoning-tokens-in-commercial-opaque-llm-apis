@@ -5,19 +5,21 @@
         "coin_learning_verifier": {
           "balanced_detection_dsr": 88.7,
           "avg_malicious_dsr": 95.9,
+          "worst_malicious_dsr": 85.5,
+          "malicious_dsr_spread": 14.5,
           "benign_clean_dsr": 81.5,
           "ada2_malicious_dsr": 95.0,
           "ada3_malicious_dsr": 85.5,
-          "embedding_exposure_rate": 0.3,
-          "token_visibility_rate": 0.03
+          "embedding_exposure_rate": 0.5113556544134863,
+          "token_visibility_rate": 0.05113556544134863
         }
       }
     },
     "block_size_exposure": {
       "results": {
         "coin_learning_verifier": {
-          "embedding_exposure_rate": 0.3,
-          "token_visibility_rate": 0.03,
+          "embedding_exposure_rate": 0.5113556544134863,
+          "token_visibility_rate": 0.05113556544134863,
           "block_size": 256.0
         }
       }
