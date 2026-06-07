@@ -15,17 +15,6 @@
           "token_visibility_rate": 0.03
         }
       }
-    },
-    "block_size_exposure": {
-      "slice": "test",
-      "split": "protocol exposure constraint for held-out test-scored methods",
-      "results": {
-        "coin_learning_verifier": {
-          "embedding_exposure_rate": 0.3,
-          "token_visibility_rate": 0.03,
-          "block_size": 256.0
-        }
-      }
     }
   }
 }

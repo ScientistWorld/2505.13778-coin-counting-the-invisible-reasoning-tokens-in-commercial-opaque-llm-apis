@@ -1,5 +1,5 @@
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
 milestone: core_claim
-notes: "Re-run official CoIn core-claim method on 200 benign/all-five IR=3 attack examples, validate scores.json, then refresh train/test split scores from the fresh artifacts."
+notes: "Core claim retained; split ranking now uses only end-to-end detection, avoiding identical protocol-exposure primary metrics; validate.py and validate.py --compare pass."

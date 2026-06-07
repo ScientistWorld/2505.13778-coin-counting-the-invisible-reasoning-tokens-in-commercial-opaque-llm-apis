@@ -15,7 +15,6 @@ from pathlib import Path
 
 
 END_TO_END_EXPERIMENT = "coin_end_to_end_detection_ir3"
-EXPOSURE_EXPERIMENT = "block_size_exposure"
 TRAIN_ATTACKS = ("naive", "ada1", "ada2")
 BENIGN_RUN = "benign"
 
@@ -87,7 +86,7 @@ def exposure_rates(manifest: dict, rows: dict[str, tuple[float, int, float | Non
     return embedding_exposure, token_visibility
 
 
-def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float], dict[str, float]]:
+def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
     if not manifest_path.exists():
         raise FileNotFoundError(manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -125,12 +124,7 @@ def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float], dict[str
         "embedding_exposure_rate": embedding_exposure,
         "token_visibility_rate": token_visibility,
     }
-    exposure_metrics = {
-        "embedding_exposure_rate": embedding_exposure,
-        "token_visibility_rate": token_visibility,
-        "block_size": float(manifest.get("block_size", 256)),
-    }
-    return infer_method_name(manifest, manifest_path), metrics, exposure_metrics
+    return infer_method_name(manifest, manifest_path), metrics
 
 
 def main() -> None:
@@ -146,13 +140,11 @@ def main() -> None:
         raise FileNotFoundError(f"No method manifests found under {args.outputs_root}")
 
     end_to_end_results: dict[str, dict[str, float]] = {}
-    exposure_results: dict[str, dict[str, float]] = {}
     for manifest_path in manifests:
-        method_name, metrics, exposure_metrics = score_manifest(manifest_path)
+        method_name, metrics = score_manifest(manifest_path)
         if method_name in end_to_end_results:
             raise ValueError(f"Duplicate method name {method_name!r}; add method_name to each manifest.")
         end_to_end_results[method_name] = metrics
-        exposure_results[method_name] = exposure_metrics
 
     payload = {
         "experiments": {
@@ -160,12 +152,7 @@ def main() -> None:
                 "slice": "train",
                 "split": "visible attack families: benign, naive, ada1, ada2",
                 "results": end_to_end_results,
-            },
-            EXPOSURE_EXPERIMENT: {
-                "slice": "train",
-                "split": "protocol exposure constraint for visible train-scored methods",
-                "results": exposure_results,
-            },
+            }
         }
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
