@@ -1,8 +1,14 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
+
+### [2026-06-07 09:21] - core_claim
+- Job `341ce069-fdc` completed the strict artifact regeneration successfully after the verifier device fix.
+- Regenerated per-sample prediction CSVs, validation-round CSVs, the method manifest, `scores.json`, `scores_train.json`, and `scores_test.json`.
+- `python validate.py --compare` passes with DSR computed from method prediction rows and realized exposure computed from validation rounds.
+- Final reproduced core result is 88.7% balanced detection DSR, 95.9% average malicious DSR, 81.5% benign clean DSR, 0.511 embedding exposure, and 0.051 token visibility on the 200-sample-per-split scaled evaluation.
 
 ### [2026-06-07 07:37] - core_claim
 - Continued from the reset audit state and rechecked the method, evaluator, scoring files, scripts, and briefing deliverables.

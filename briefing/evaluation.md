@@ -4,7 +4,7 @@ Detection Success Rate (DSR) is classification accuracy, reported separately for
 
 ## Baselines and Targets
 
-The main target is balanced DSR at IR=3.0: high malicious DSR on inflated traces while still accepting clean benign traces. This prevents an always-malicious detector from satisfying the benchmark. The paper reports 94.7% average malicious DSR for the learning-based verifier at IR=3.0, including 84.3% on the harder same-sample reuse attack and 93.1% on cross-sample reasoning injection. The clean-reference value uses the paper's reported no-inflation DSR of 87.9. Reported exposure for block size 256 is AER 0.38 with 10% token sampling inside exposed blocks.
+The main target is balanced DSR at IR=3.0: high malicious DSR on inflated traces while still accepting clean benign traces. This prevents an always-malicious detector from satisfying the benchmark. The paper's reference result reports 94.7% average malicious DSR at IR=3.0, including 84.3% on the harder same-sample reuse attack and 93.1% on cross-sample reasoning injection. The clean-reference value uses the paper's reported no-inflation DSR of 87.9. Reported exposure for block size 256 is AER 0.38 with 10% token sampling inside exposed blocks.
 
 ## Evaluation Protocol
 
