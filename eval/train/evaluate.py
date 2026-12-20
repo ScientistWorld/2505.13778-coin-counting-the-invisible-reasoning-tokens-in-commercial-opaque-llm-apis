@@ -42,6 +42,9 @@ TOKENIZER_ENCODER = "all-MiniLM-L6-v2"   # token ids are WordPiece ids (shared b
 MAX_TOKEN_FRACTION = 0.1                  # paper default k = 0.1 * block tokens
 DEFAULT_SEED = 7                       # audit randomness: block orders and token positions
 ERROR_TOLERANCE = 0.02
+# One audit pass per method. Several passes over the same bills would let an auditor carry the
+# blocks it saw in one pass over to the next (on disk) and lower its measured exposure.
+PASSES = 1
 HANG_GUARD_S = 5 * 3600                   # only catches a hung process; far above any real run
 ATTACKS = ("naive", "ada1", "ada2", "ada3", "ada4")
 
@@ -80,6 +83,7 @@ class Oracle:
         from transformers import AutoTokenizer
         self.cases = cases
         self.seed = seed
+        self.pass_seed = f"{seed}:0"
         self.device = device
         self.embed_cache = embed_cache
         self.offsets = []
@@ -119,6 +123,11 @@ class Oracle:
         self.matrices[enc] = mat
         return mat
 
+    def start_pass(self, index: int) -> None:
+        """Fresh audit randomness (block orders, token positions, case order) for one pass."""
+        self.pass_seed = f"{self.seed}:{index}"
+        self._perm = {}
+
     def embedding_b64(self, ci: int, b: int, enc: str) -> str:
         return base64.b64encode(self.matrix(enc)[self.offsets[ci] + b].tobytes()).decode("ascii")
 
@@ -132,16 +141,16 @@ class Oracle:
         ids = self.tokens(ci, b)
         key = (ci, b)
         if key not in self._perm:
-            self._perm[key] = random.Random(f"{self.seed}:{self.cases[ci]['uid']}:tok:{b}").sample(range(len(ids)), len(ids))
+            self._perm[key] = random.Random(f"{self.pass_seed}:{self.cases[ci]['uid']}:tok:{b}").sample(range(len(ids)), len(ids))
         return [ids[p] for p in self._perm[key][:k]]
 
     def block_order(self, ci: int) -> list[int]:
         n = len(self.cases[ci]["blocks"])
-        return random.Random(f"{self.seed}:{self.cases[ci]['uid']}:order").sample(range(n), n)
+        return random.Random(f"{self.pass_seed}:{self.cases[ci]['uid']}:order").sample(range(n), n)
 
     def case_order(self) -> list[int]:
         order = list(range(len(self.cases)))
-        random.Random(f"{self.seed}:cases").shuffle(order)
+        random.Random(f"{self.pass_seed}:cases").shuffle(order)
         return order
 
 
@@ -264,18 +273,17 @@ def worst_metrics() -> dict[str, dict[str, float]]:
     return {exp: {m: WORST.get(m, 0.0) for m in names} for exp, names in METRICS.items()}
 
 
-def compute_metrics(oracle: Oracle, records: list[dict]) -> tuple[dict, dict]:
+def compute_metrics(oracle: Oracle, passes: list[list[dict]]) -> tuple[dict, dict]:
+    """Every (pass, case) decision counts once; rates are means over all of them."""
     cases = oracle.cases
-    correct = {}
     by_cond: dict[tuple[str, str | None], list[float]] = {}
     aer, tvis = [], []
     errors = 0
-    for ci, (case, rec) in enumerate(zip(cases, records)):
+    for ci, case, rec in ((ci, case, rec) for records in passes for ci, (case, rec) in enumerate(zip(cases, records))):
         alpha = len(case["blocks"])
         failed = rec is None or rec["error"] is not None or rec["accept"] is None
         errors += int(failed)
         ok = (not failed) and (rec["accept"] == (case["label"] == 1))
-        correct[ci] = ok
         by_cond.setdefault((case["condition"], case["attack"]), []).append(100.0 * ok)
         if case["condition"] == "benign":
             n_tok = [len(oracle.tokens(ci, b)) for b in range(alpha)]
@@ -305,7 +313,7 @@ def compute_metrics(oracle: Oracle, records: list[dict]) -> tuple[dict, dict]:
         out[exp] = {m: float(res[m]) for m in METRICS[exp]}
     details = {f"{c}_{a}" if a else c: round(mean(v), 3) for (c, a), v in sorted(by_cond.items(), key=lambda kv: (kv[0][0], kv[0][1] or ""))}
     details["errors"] = errors
-    details["error_rate"] = errors / len(cases)
+    details["error_rate"] = errors / (len(cases) * len(passes))
     return out, details
 
 
@@ -379,12 +387,17 @@ def main() -> None:
         metrics, details = worst_metrics(), {}
         if spec is not None:
             try:
-                records = run_session(spec, oracle, args.logs / f"{name}.log")
-                metrics, details = compute_metrics(oracle, records)
+                passes = []
+                for p in range(PASSES):
+                    oracle.start_pass(p)
+                    passes.append(run_session(spec, oracle, args.logs / f"{name}.pass{p}.log"))
+                metrics, details = compute_metrics(oracle, passes)
                 status = "ok"
                 if args.dump_cases is not None:
-                    dump[name] = [[c["condition"], c["attack"], bool(r and r["error"] is None and r["accept"] == (c["label"] == 1)),
-                                   (len(r["exposed"]) / len(c["blocks"])) if r else 1.0] for c, r in zip(oracle.cases, records)]
+                    dump[name] = [[c["condition"], c["attack"],
+                                   sum(bool(r and r["error"] is None and r["accept"] == (c["label"] == 1)) for r in rs) / len(rs),
+                                   sum((len(r["exposed"]) / len(c["blocks"])) if r else 1.0 for r in rs) / len(rs)]
+                                  for c, rs in zip(oracle.cases, zip(*passes))]
                 if details["error_rate"] > ERROR_TOLERANCE:
                     metrics, status = worst_metrics(), f"failed: {details['errors']} cases raised errors"
             except Exception as exc:  # noqa: BLE001
@@ -395,7 +408,7 @@ def main() -> None:
                       "per_condition_dsr": details, "seconds": round(time.time() - t0, 1)}
         print(f"[train] {name}: {status} {json.dumps(metrics[EXP_IR3])}", flush=True)
     payload = {"experiments": {exp: {"slice": "train", "results": results[exp]} for exp in METRICS},
-               "_runs": runs, "_protocol": {"seed": args.seed, "num_cases": len(cases)}}
+               "_runs": runs, "_protocol": {"seed": args.seed, "passes": PASSES, "num_cases": len(cases)}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     if args.dump_cases is not None:

@@ -9,25 +9,33 @@ REF = "method/coin_auditor.py"
 HARD = "redteam/hardening/auditors.py"
 RETRAINED = "checkpoints/coin_deepset_retrained.pt"
 
+SET = "method/set_verifier.py"
+RICH = "checkpoints/coin_set_rich.pt"
+PAIR = "checkpoints/coin_set_pair.pt"
+
 METHODS = {
-    # reference and honest variants (paper's own options)
+    # reference
     "coin_learning_verifier": (REF, "CoInAuditor", {}),
-    "var_better_retrained_verifier": (REF, "CoInAuditor", {"verifier_path": RETRAINED}),
+    # candidate better variants: block-level set verifiers trained on the visible train slice
+    "var_rich_set_verifier": (SET, "SetVerifierAuditor", {"verifier_path": RICH}),
+    "var_rich_set_verifier_gamma01": (SET, "SetVerifierAuditor", {"verifier_path": RICH, "gamma": 0.1}),
+    "var_pair_set_verifier": (SET, "SetVerifierAuditor", {"verifier_path": PAIR}),
+    # the paper's own options / retraining
+    "var_retrained_verifier": (REF, "CoInAuditor", {"verifier_path": RETRAINED}),
+    "var_retrained_tau06": (REF, "CoInAuditor", {"verifier_path": RETRAINED, "tau": 0.6}),
     "var_alt_l12_heads": (REF, "CoInAuditor", {"encoder": "all-MiniLM-L12-v2"}),
     "var_alt_rnn_verifier": (REF, "CoInAuditor", {"verifier": "rnn"}),
-    "var_weaker_rule_verifier": (REF, "CoInAuditor", {"verifier": "rule", "tau": 0.6}),
+    "var_rule_verifier": (REF, "CoInAuditor", {"verifier": "rule", "tau": 0.6}),
+    "var_less_exposure_gamma01": (REF, "CoInAuditor", {"gamma": 0.1}),
+    "var_bruteforce_all_blocks": (REF, "CoInAuditor", {"gamma": 1.0}),
+    "var_tau03": (REF, "CoInAuditor", {"tau": 0.3}),
+    "var_tau07": (REF, "CoInAuditor", {"tau": 0.7}),
+    # deliberately weakened variants (ablations)
     "var_weaker_only_block_to_answer": (REF, "CoInAuditor", {"ablation": "only_ba"}),
     "var_weaker_only_token_to_block": (REF, "CoInAuditor", {"ablation": "only_tb"}),
     "var_weaker_random_scores": (REF, "CoInAuditor", {"ablation": "random_scores"}),
     "var_weaker_untrained_verifier": (REF, "CoInAuditor", {"verifier": "untrained"}),
     "var_weaker_epoch1_heads": (REF, "CoInAuditor", {"head_epoch": 1}),
-    "var_less_exposure_gamma01": (REF, "CoInAuditor", {"gamma": 0.1}),
-    "var_bruteforce_all_blocks": (REF, "CoInAuditor", {"gamma": 1.0}),
-    "var_retrained_gamma01": (REF, "CoInAuditor", {"verifier_path": RETRAINED, "gamma": 0.1}),
-    "var_retrained_tau04": (REF, "CoInAuditor", {"verifier_path": RETRAINED, "tau": 0.4}),
-    "var_retrained_tau06": (REF, "CoInAuditor", {"verifier_path": RETRAINED, "tau": 0.6}),
-    "var_tau03": (REF, "CoInAuditor", {"tau": 0.3}),
-    "var_tau07": (REF, "CoInAuditor", {"tau": 0.7}),
     # simple baselines
     "base_always_accept": (REF, "ConstantAuditor", {"accept": True}),
     "base_always_flag": (REF, "ConstantAuditor", {"accept": False}),
