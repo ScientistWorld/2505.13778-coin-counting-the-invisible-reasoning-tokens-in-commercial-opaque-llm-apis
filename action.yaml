@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening job: reference scores on the new oracle-based train/test slices, retrain DeepSets verifier, run all variants/baselines/shortcuts through both slices, audit-seed sweep."
+notes: "Hardening job 2: train block-level set verifiers (pair/rich) on the train slice, rerun the reference end to end, all variants/baselines/shortcuts through test (+subset train), audit-seed sweep for paired noise."

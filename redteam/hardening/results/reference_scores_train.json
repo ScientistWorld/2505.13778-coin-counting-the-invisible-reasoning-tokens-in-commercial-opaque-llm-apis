@@ -1,0 +1,57 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "slice": "train",
+      "results": {
+        "coin_learning_verifier": {
+          "balanced_detection_dsr": 88.6875,
+          "avg_malicious_dsr": 91.0,
+          "worst_malicious_dsr": 75.83333333333333,
+          "malicious_dsr_spread": 24.16666666666667,
+          "benign_clean_dsr": 86.375,
+          "ada2_malicious_dsr": 90.0,
+          "ada3_malicious_dsr": 75.83333333333333,
+          "embedding_exposure_rate": 0.5025555673179413,
+          "token_visibility_rate": 0.04971881054410758
+        }
+      }
+    },
+    "coin_low_inflation_detection_ir1": {
+      "slice": "train",
+      "results": {
+        "coin_learning_verifier": {
+          "balanced_detection_dsr": 81.9375,
+          "avg_malicious_dsr": 77.5,
+          "worst_malicious_dsr": 45.833333333333336
+        }
+      }
+    }
+  },
+  "_runs": {
+    "coin_learning_verifier": {
+      "status": "ok",
+      "manifest": "outputs/coin_learning_verifier/manifest.json",
+      "per_condition_dsr": {
+        "benign": 86.375,
+        "ir1_ada1": 100.0,
+        "ir1_ada2": 60.0,
+        "ir1_ada3": 45.833,
+        "ir1_ada4": 81.667,
+        "ir1_naive": 100.0,
+        "ir3_ada1": 100.0,
+        "ir3_ada2": 90.0,
+        "ir3_ada3": 75.833,
+        "ir3_ada4": 89.167,
+        "ir3_naive": 100.0,
+        "errors": 0,
+        "error_rate": 0.0
+      },
+      "seconds": 71.3
+    }
+  },
+  "_protocol": {
+    "seed": 7,
+    "passes": 1,
+    "num_cases": 2000
+  }
+}

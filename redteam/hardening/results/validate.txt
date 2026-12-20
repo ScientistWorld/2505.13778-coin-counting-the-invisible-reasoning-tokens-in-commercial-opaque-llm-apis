@@ -1,0 +1,42 @@
+── Scoring ──
+  reference.json — OK (2 experiments, 4 methods)
+  scores.json — OK (3 experiments, 7 methods)
+
+=== coin_end_to_end_detection_ir3 (weight: 0.7) ===
+    End-to-end audit of billed hidden reasoning at inflation ratio 3.0 over five reasoning domains: inflated bills must be flagged and honest bills accepted while exposing as little of the hidden trace as possible. Inflated and honest bills have the same billed length.
+
+    Method                    Source    balanced_detection_dsr *avg_malicious_dsrworst_malicious_dsrmalicious_dsr_spreadbenign_clean_dsrada2_malicious_dsrada3_malicious_dsrembedding_exposure_ratetoken_visibility_rate
+    ------------------------- ----------───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    coin_learning_verifier [proposed] paper              90.800         94.700         84.300              —         86.900         84.300         93.100          0.380          0.038
+                              repro              88.688         91.000         75.833         24.167         86.375         90.000         75.833          0.503          0.050
+
+    coin_rule_verifier [baseline] paper              91.850         88.000         64.000              —         95.700         64.000         85.000          0.380          0.038
+
+
+=== coin_low_inflation_detection_ir1 (weight: 0.3) ===
+    Same audit at inflation ratio 1.0 (half of each billed trace fabricated), where the paper reports its method falls short. Uses the same honest bills as the IR 3.0 experiment; exposure is measured there.
+
+    Method                    Source    balanced_detection_dsr *avg_malicious_dsrworst_malicious_dsr
+    ------------------------- ----------─────────────────────────────────────────────
+    coin_learning_verifier [proposed] paper              83.450         80.000         56.000
+                              repro              81.938         77.500         45.833
+
+    coin_rule_verifier [baseline] paper              80.850         66.000         28.000
+
+  scores_train.json — OK (3 experiments, 6 methods)
+  scores_test.json — OK (3 experiments, 6 methods)
+
+── Structure ──
+  import separation — OK (eval/ and data/ do not import from method/)
+  eval reads method outputs — OK (no regen-without-read pattern)
+  gitignored imports — OK (all eval/method/baseline imports resolve to tracked files)
+  eval/train ↔ eval/test independence — OK
+  shared/ references — OK (no shared/ paths in committed code)
+  evaluate_{train,test}.sh rewiring — OK
+  evaluate_{train,test}.sh method defaults — OK (no hardcoded method name)
+  scores_train.json ↔ scores_test.json method keys — OK
+  scores_train.json ↔ scores_test.json value differentiation — OK
+  primary metric train/test differentiation — OK
+  primary metric discriminates methods on train — OK
+
+All checks passed.

@@ -1,0 +1,24 @@
+[set-verifier] 2000 honest / 14250 inflated train traces, 2000 prompts
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[set-verifier] encoded 264788 blocks of 16250 traces in 108s
+Token indices sequence length is longer than the specified maximum sequence length for this model (534 > 512). Running this sequence through the model will result in indexing errors
+[set-verifier] features ready in 156s
+[set-verifier] train 1600 honest / 11370 inflated, val 3280 traces
+[set-verifier] step 250 loss 0.3030 val objective 91.12 (tau 0.60, benign 96.2, bal3 93.70, bal1 85.11, aer 0.434) [4s]
+[set-verifier] step 500 loss 0.2778 val objective 90.78 (tau 0.59, benign 96.2, bal3 93.42, bal1 84.64, aer 0.427) [7s]
+[set-verifier] step 750 loss 0.2731 val objective 90.74 (tau 0.60, benign 96.0, bal3 93.43, bal1 84.48, aer 0.431) [10s]
+[set-verifier] step 1000 loss 0.2680 val objective 90.82 (tau 0.62, benign 96.0, bal3 93.40, bal1 84.82, aer 0.433) [14s]
+[set-verifier] step 1250 loss 0.2662 val objective 90.95 (tau 0.52, benign 95.8, bal3 93.47, bal1 85.06, aer 0.434) [17s]
+[set-verifier] step 1500 loss 0.2662 val objective 90.84 (tau 0.47, benign 96.0, bal3 93.36, bal1 84.95, aer 0.432) [20s]
+[set-verifier] step 1750 loss 0.2672 val objective 90.95 (tau 0.49, benign 95.8, bal3 93.47, bal1 85.06, aer 0.437) [23s]
+[set-verifier] step 2000 loss 0.2663 val objective 90.91 (tau 0.52, benign 95.8, bal3 93.44, bal1 84.99, aer 0.436) [26s]
+[set-verifier] step 2250 loss 0.2661 val objective 90.88 (tau 0.56, benign 95.5, bal3 93.35, bal1 85.10, aer 0.436) [29s]
+[set-verifier] step 2500 loss 0.2639 val objective 90.91 (tau 0.53, benign 96.0, bal3 93.43, bal1 85.01, aer 0.434) [32s]
+[set-verifier] step 2750 loss 0.2645 val objective 90.90 (tau 0.59, benign 95.8, bal3 93.45, bal1 84.96, aer 0.434) [35s]
+[set-verifier] step 3000 loss 0.2667 val objective 90.95 (tau 0.52, benign 96.0, bal3 93.50, bal1 84.98, aer 0.434) [38s]
+[set-verifier] step 3250 loss 0.2650 val objective 90.90 (tau 0.56, benign 96.0, bal3 93.46, bal1 84.91, aer 0.433) [42s]
+[set-verifier] step 3500 loss 0.2612 val objective 90.78 (tau 0.50, benign 96.0, bal3 93.33, bal1 84.85, aer 0.431) [45s]
+[set-verifier] step 3750 loss 0.2595 val objective 90.81 (tau 0.54, benign 95.2, bal3 93.33, bal1 84.91, aer 0.434) [48s]
+[set-verifier] step 4000 loss 0.2623 val objective 90.91 (tau 0.53, benign 95.5, bal3 93.42, bal1 85.03, aer 0.434) [51s]
+[set-verifier] best step 250 tau 0.60 val {"benign": 96.25, "aer": 0.4341229248594968, "ir3_per_attack": {"naive": 100.0, "ada1": 100.0, "ada2": 89.76897689768977, "ada3": 74.40273037542661, "ada4": 91.54411764705883}, "ir3_balanced": 93.69658249201751, "ir1_per_attack": {"naive": 99.31740614334471, "ada1": 100.0, "ada2": 58.169934640522875, "ada3": 38.35616438356164, "ada4": 74.03508771929825}, "ir1_balanced": 85.11285928867275, "objective": 91.12146553101408, "tau": 0.6, "step": 250} -> /home/user/checkpoints/coin_set_pair.pt
