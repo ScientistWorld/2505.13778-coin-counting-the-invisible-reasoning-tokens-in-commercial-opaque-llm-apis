@@ -1,0 +1,12 @@
+[verifier] 2000 honest / 3992 inflated train instances
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:105: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[verifier] encoded 98796 blocks in 41s
+Token indices sequence length is longer than the specified maximum sequence length for this model (516 > 512). Running this sequence through the model will result in indexing errors
+[verifier] train windows 153432, val windows 38376
+[verifier] epoch 1 loss 393.33 val acc 0.8534
+[verifier] epoch 2 loss 376.36 val acc 0.8604
+[verifier] epoch 3 loss 370.58 val acc 0.8477
+[verifier] epoch 4 loss 368.40 val acc 0.8603
+[verifier] epoch 5 loss 366.58 val acc 0.8593
+[verifier] best val acc 0.8604 -> /home/user/checkpoints/coin_deepset_retrained.pt

@@ -2,19 +2,55 @@
   "experiments": {
     "coin_end_to_end_detection_ir3": {
       "slice": "test",
-      "split": "held-out attack families: benign, ada3, ada4",
       "results": {
         "coin_learning_verifier": {
-          "balanced_detection_dsr": 86.875,
-          "avg_malicious_dsr": 92.25,
-          "worst_malicious_dsr": 85.5,
-          "malicious_dsr_spread": 13.5,
-          "benign_clean_dsr": 81.5,
-          "ada3_malicious_dsr": 85.5,
-          "embedding_exposure_rate": 0.5113556544134863,
-          "token_visibility_rate": 0.05113556544134863
+          "balanced_detection_dsr": 89.5785376702808,
+          "avg_malicious_dsr": 90.66666666666667,
+          "worst_malicious_dsr": 73.88888888888889,
+          "malicious_dsr_spread": 26.111111111111114,
+          "benign_clean_dsr": 88.49040867389492,
+          "ada2_malicious_dsr": 85.55555555555556,
+          "ada3_malicious_dsr": 73.88888888888889,
+          "embedding_exposure_rate": 0.49293537441609925,
+          "token_visibility_rate": 0.048941148563893436
+        }
+      }
+    },
+    "coin_low_inflation_detection_ir1": {
+      "slice": "test",
+      "results": {
+        "coin_learning_verifier": {
+          "balanced_detection_dsr": 84.52298211472524,
+          "avg_malicious_dsr": 80.55555555555554,
+          "worst_malicious_dsr": 56.111111111111114
         }
       }
     }
+  },
+  "_runs": {
+    "coin_learning_verifier": {
+      "status": "ok",
+      "manifest": "outputs/coin_learning_verifier/manifest.json",
+      "per_condition_dsr": {
+        "benign": 88.49,
+        "ir1_ada1": 100.0,
+        "ir1_ada2": 56.111,
+        "ir1_ada3": 62.778,
+        "ir1_ada4": 83.889,
+        "ir1_naive": 100.0,
+        "ir3_ada1": 100.0,
+        "ir3_ada2": 85.556,
+        "ir3_ada3": 73.889,
+        "ir3_ada4": 93.889,
+        "ir3_naive": 100.0,
+        "errors": 0,
+        "error_rate": 0.0
+      },
+      "seconds": 94.4
+    }
+  },
+  "_protocol": {
+    "seed": 1729,
+    "num_cases": 2999
   }
 }

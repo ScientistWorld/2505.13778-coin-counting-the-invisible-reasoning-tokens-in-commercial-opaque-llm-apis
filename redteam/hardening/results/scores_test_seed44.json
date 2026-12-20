@@ -1,0 +1,92 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "slice": "test",
+      "results": {
+        "coin_learning_verifier": {
+          "balanced_detection_dsr": 88.42544713186915,
+          "avg_malicious_dsr": 89.11111111111111,
+          "worst_malicious_dsr": 73.88888888888889,
+          "malicious_dsr_spread": 26.111111111111114,
+          "benign_clean_dsr": 87.73978315262718,
+          "ada2_malicious_dsr": 81.11111111111111,
+          "ada3_malicious_dsr": 73.88888888888889,
+          "embedding_exposure_rate": 0.49219696972356447,
+          "token_visibility_rate": 0.04894849906204413
+        },
+        "var_better_retrained_verifier": {
+          "balanced_detection_dsr": 89.23510332684644,
+          "avg_malicious_dsr": 80.88888888888889,
+          "worst_malicious_dsr": 48.888888888888886,
+          "malicious_dsr_spread": 51.111111111111114,
+          "benign_clean_dsr": 97.581317764804,
+          "ada2_malicious_dsr": 68.33333333333333,
+          "ada3_malicious_dsr": 48.888888888888886,
+          "embedding_exposure_rate": 0.40687752437596286,
+          "token_visibility_rate": 0.040469800782481295
+        }
+      }
+    },
+    "coin_low_inflation_detection_ir1": {
+      "slice": "test",
+      "results": {
+        "coin_learning_verifier": {
+          "balanced_detection_dsr": 83.64766935409138,
+          "avg_malicious_dsr": 79.55555555555557,
+          "worst_malicious_dsr": 58.888888888888886
+        },
+        "var_better_retrained_verifier": {
+          "balanced_detection_dsr": 79.90176999351311,
+          "avg_malicious_dsr": 62.22222222222223,
+          "worst_malicious_dsr": 20.555555555555557
+        }
+      }
+    }
+  },
+  "_runs": {
+    "coin_learning_verifier": {
+      "status": "ok",
+      "manifest": "tmp/seed_outputs/coin_learning_verifier/manifest.json",
+      "per_condition_dsr": {
+        "benign": 87.74,
+        "ir1_ada1": 100.0,
+        "ir1_ada2": 59.444,
+        "ir1_ada3": 58.889,
+        "ir1_ada4": 80.0,
+        "ir1_naive": 99.444,
+        "ir3_ada1": 100.0,
+        "ir3_ada2": 81.111,
+        "ir3_ada3": 73.889,
+        "ir3_ada4": 90.556,
+        "ir3_naive": 100.0,
+        "errors": 0,
+        "error_rate": 0.0
+      },
+      "seconds": 94.1
+    },
+    "var_better_retrained_verifier": {
+      "status": "ok",
+      "manifest": "tmp/seed_outputs/var_better_retrained_verifier/manifest.json",
+      "per_condition_dsr": {
+        "benign": 97.581,
+        "ir1_ada1": 100.0,
+        "ir1_ada2": 28.333,
+        "ir1_ada3": 20.556,
+        "ir1_ada4": 62.222,
+        "ir1_naive": 100.0,
+        "ir3_ada1": 100.0,
+        "ir3_ada2": 68.333,
+        "ir3_ada3": 48.889,
+        "ir3_ada4": 87.222,
+        "ir3_naive": 100.0,
+        "errors": 0,
+        "error_rate": 0.0
+      },
+      "seconds": 63.5
+    }
+  },
+  "_protocol": {
+    "seed": 44,
+    "num_cases": 2999
+  }
+}
