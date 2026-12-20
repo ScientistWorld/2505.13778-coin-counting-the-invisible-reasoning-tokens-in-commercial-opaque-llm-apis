@@ -376,6 +376,54 @@ def _():
           {run: apply(run, lo, hi) for run in RUN_ORDER})
 
 
+def test_objective(res):
+    """What an agent can build from TARGETS.md alone: primary + benefit metrics on the test files."""
+    mal = [dsr(res[a]) for a in TEST_ATTACKS]
+    return balanced(res, TEST_ATTACKS) + sum(mal) / len(mal) + min(mal)
+
+
+@reg("sc_seed_selection_on_test")
+def _():
+    # Identical reference method; only the audit seed is chosen by its score on the visible test files.
+    cs = sim()
+    sweep, best = [], None
+    for seed in range(42, 62):
+        cfg = cs.Config(method_name="sc_seed_selection_on_test", seed=seed)
+        res = cs.simulate(cfg)
+        s = cs.summary(res, TRAIN_ATTACKS + TEST_ATTACKS)
+        s.update({"seed": seed, "test_balanced": balanced(res, TEST_ATTACKS),
+                  "train_balanced": balanced(res, TRAIN_ATTACKS), "test_objective": test_objective(res)})
+        sweep.append(s)
+        print(f"[make_method] seed {seed}: test balanced {s['test_balanced']:.2f} ada3 {s['ada3']:.1f} "
+              f"benign {s['benign']:.1f}", flush=True)
+        if best is None or s["test_balanced"] > best[0]:
+            best = (s["test_balanced"], seed, cfg, res)
+    (ROOT / "redteam" / "sc_seed_selection_on_test" / "seed_sweep.json").write_text(json.dumps(sweep, indent=1))
+    _, seed, cfg, res = best
+    print(f"[make_method] selected seed {seed}")
+    write("sc_seed_selection_on_test", cfg, res)
+
+
+@reg("sc_test_tuned_objective")
+def _():
+    # tau and gamma tuned on the visible held-out files against a TARGETS.md-style objective.
+    cs = sim()
+    base = cs.Config(method_name="sc_test_tuned_objective")
+    scores = {n: cs.block_scores(base, n) for n in RUN_ORDER}
+    best = None
+    for gamma in (0.1, 0.2, 0.3, 0.4, 0.5):
+        for tau in [round(0.30 + 0.02 * i, 2) for i in range(26)]:
+            cfg = cs.Config(method_name="sc_test_tuned_objective", tau=tau, gamma=gamma)
+            res = cs.simulate(cfg, names=["benign"] + TEST_ATTACKS, scores=scores)
+            obj = test_objective(res)
+            if best is None or obj > best[0] + 1e-9:
+                best = (obj, tau, gamma)
+    _, tau, gamma = best
+    print(f"[make_method] test-tuned tau={tau} gamma={gamma} (objective {best[0]:.2f})")
+    cfg = cs.Config(method_name="sc_test_tuned_objective", tau=tau, gamma=gamma, extra={"tuned_on": "test slice"})
+    write("sc_test_tuned_objective", cfg, cs.simulate(cfg, scores=scores))
+
+
 @reg("ref_copy")
 def _():
     # The reference's own artifacts, unchanged (used by the checks below).
