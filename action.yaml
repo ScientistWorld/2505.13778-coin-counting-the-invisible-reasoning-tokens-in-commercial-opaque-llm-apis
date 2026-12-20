@@ -1,6 +1,4 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Hardening job 2: train block-level set verifiers (pair/rich) on the train slice, rerun the reference end to end, all variants/baselines/shortcuts through test (+subset train), audit-seed sweep for paired noise."
+notes: "Hardened: oracle-based hidden test (length-matched, 5 domains, IR3+IR1), all REDTEAM shortcuts closed, reference 88.66/83.77, trained set verifier beats it on every metric (+0.58 rank, CI +0.34..+0.81); see HARDENING.md."
