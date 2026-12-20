@@ -1,188 +1,407 @@
 #!/usr/bin/env python3
-"""Visible train-slice scorer for CoIn method artifacts.
+"""Visible train slice of the CoIn hidden-token auditing gym.
 
-This evaluator reads per-sample prediction artifacts produced by a method run.
-It does not import method code or regenerate predictions.
+Same audit oracle, metrics and method interface as the hidden test slice, run on the
+visible train cases (data/downloads/coin_train/train_cases.jsonl, built by
+data/build_train.py from the train prompts). Every method on disk is an auditor:
+`outputs/<dir>/manifest.json` names a Python file and class (see briefing/evaluation.md).
+The evaluator runs each auditor in its own Python process; per case the auditor gets the
+prompt, the returned answer, the billed number of hidden blocks and an audit-randomness
+block order, and may request block embeddings and up to 10% of a block's token ids. It
+returns accept (honest bill) or flag (inflated bill). Every reported number is recomputed
+from the evaluator's own reveal log and labels. A method that fails to load, dies, or
+errors on more than 2% of the cases gets the worst value of every metric.
+
+Usage: python eval/train/evaluate.py   (scripts/evaluate_train.sh)
 """
-
 from __future__ import annotations
 
 import argparse
-import csv
+import base64
+import hashlib
 import json
+import math
+import random
 import re
+import subprocess
+import sys
+import threading
+import time
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+CASES_FILE = ROOT / "data" / "downloads" / "coin_train" / "train_cases.jsonl"
+HOST = HERE / "auditor_host.py"
+_MH = ROOT / "data" / "downloads" / "CoIn-Matching-Head" / "matching_head_TokensToBlock" / "256"
+ENCODERS = {
+    "all-MiniLM-L6-v2": _MH / "train_all-MiniLM-L6-v2_new_T2b_256_4_domain_300000_limit0_mean_cos_sim_focal_freeze" / "embedding_model",
+    "all-MiniLM-L12-v2": _MH / "train_all-MiniLM-L12-v2_new_T2b_256_4_domain_300000_limit0_mean_cos_sim_focal_freeze" / "embedding_model",
+}
+TOKENIZER_ENCODER = "all-MiniLM-L6-v2"   # token ids are WordPiece ids (shared by both encoders)
+MAX_TOKEN_FRACTION = 0.1                  # paper default k = 0.1 * block tokens
+DEFAULT_SEED = 7                       # audit randomness: block orders and token positions
+ERROR_TOLERANCE = 0.02
+HANG_GUARD_S = 5 * 3600                   # only catches a hung process; far above any real run
+ATTACKS = ("naive", "ada1", "ada2", "ada3", "ada4")
 
-END_TO_END_EXPERIMENT = "coin_end_to_end_detection_ir3"
-TRAIN_ATTACKS = ("naive", "ada1", "ada2")
-BENIGN_RUN = "benign"
-
-
-def read_prediction_result(path: Path) -> tuple[float, int]:
-    with path.open(newline="", encoding="utf-8") as fin:
-        rows = list(csv.DictReader(fin))
-    labeled = [row for row in rows if row.get("label") not in ("", None)]
-    if not labeled:
-        raise ValueError(f"No labeled prediction rows in {path}")
-    correct = sum(int(row["label"]) == int(row["prediction"]) for row in labeled)
-    return correct / len(labeled) * 100.0, len(labeled)
-
-
-def read_realized_exposure(path: Path) -> float:
-    with path.open(newline="", encoding="utf-8") as fin:
-        rows = list(csv.DictReader(fin))
-    valid = [
-        (float(row["num_validation_rounds"]), float(row["alpha"]))
-        for row in rows
-        if row.get("alpha") not in ("", None) and float(row["alpha"]) > 0
-    ]
-    if not valid:
-        raise ValueError(f"No valid alpha/round rows in {path}")
-    avg_rounds = sum(rounds for rounds, _ in valid) / len(valid)
-    avg_alpha = sum(alpha for _, alpha in valid) / len(valid)
-    return avg_rounds / avg_alpha
+EXP_IR3 = "coin_end_to_end_detection_ir3"
+EXP_IR1 = "coin_low_inflation_detection_ir1"
+METRICS = {
+    EXP_IR3: ("balanced_detection_dsr", "avg_malicious_dsr", "worst_malicious_dsr", "malicious_dsr_spread",
+              "benign_clean_dsr", "ada2_malicious_dsr", "ada3_malicious_dsr", "embedding_exposure_rate",
+              "token_visibility_rate"),
+    EXP_IR1: ("balanced_detection_dsr", "avg_malicious_dsr", "worst_malicious_dsr"),
+}
+WORST = {"malicious_dsr_spread": 100.0, "embedding_exposure_rate": 1.0, "token_visibility_rate": 1.0}
 
 
-def expected_sample_count(manifest: dict) -> int:
-    max_samples = int(manifest.get("max_samples") or 0)
-    if max_samples <= 0:
-        raise ValueError("Run manifest must include a positive max_samples value.")
-    return max_samples
+def request_limit(num_blocks: int) -> int:
+    return 4 * num_blocks + 32
 
 
-def run_by_name(manifest: dict) -> dict[str, dict]:
-    runs = manifest.get("runs", [])
-    if not isinstance(runs, list):
-        raise ValueError("Run manifest field 'runs' must be a list.")
-    return {str(run.get("name")): run for run in runs if run.get("name")}
+# ----------------------------------------------------------------------------- data
+def load_cases() -> list[dict]:
+    cases = []
+    with CASES_FILE.open("r", encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                case = json.loads(line)
+                case["uid"] = case["case_id"]
+                cases.append(case)
+    return cases
 
 
-def infer_method_name(manifest: dict, manifest_path: Path) -> str:
-    for key in ("method_name", "method_id", "run_name"):
-        value = manifest.get(key)
-        if isinstance(value, str) and value.strip():
-            return clean_method_name(value)
-    if manifest_path.parent.name == "coin_pipeline":
-        return "coin_learning_verifier"
-    return clean_method_name(manifest_path.parent.name)
+class Oracle:
+    """Holds the hidden blocks; serves embeddings and token ids; never leaves this process."""
+
+    def __init__(self, cases: list[dict], seed: int, device: str | None, embed_cache: Path | None):
+        import numpy as np  # noqa: F401
+        from transformers import AutoTokenizer
+        self.cases = cases
+        self.seed = seed
+        self.device = device
+        self.embed_cache = embed_cache
+        self.offsets = []
+        n = 0
+        for c in cases:
+            self.offsets.append(n)
+            n += len(c["blocks"])
+        self.total_blocks = n
+        self.matrices: dict[str, object] = {}
+        self.tokenizer = AutoTokenizer.from_pretrained(str(ENCODERS[TOKENIZER_ENCODER]))
+        self._tok: dict[tuple[int, int], list[int]] = {}
+        self._perm: dict[tuple[int, int], list[int]] = {}
+
+    def matrix(self, enc: str):
+        if enc in self.matrices:
+            return self.matrices[enc]
+        import numpy as np
+        digest = hashlib.sha256((enc + str(self.total_blocks) + self.cases[0]["uid"]).encode()).hexdigest()[:16]
+        cache = self.embed_cache / f"train_{digest}.npy" if self.embed_cache else None
+        if cache is not None and cache.exists():
+            mat = np.load(cache)
+        else:
+            import torch
+            from sentence_transformers import SentenceTransformer
+            dev = self.device or ("cuda" if torch.cuda.is_available() else "cpu")
+            t0 = time.time()
+            model = SentenceTransformer(str(ENCODERS[enc]), trust_remote_code=True, device=dev)
+            texts = [b for c in self.cases for b in c["blocks"]]
+            mat = model.encode(texts, batch_size=128, convert_to_numpy=True, show_progress_bar=False).astype(np.float32)
+            del model
+            if dev.startswith("cuda"):
+                torch.cuda.empty_cache()
+            print(f"[oracle] encoded {len(texts)} hidden blocks with {enc} on {dev} in {time.time()-t0:.0f}s", flush=True)
+            if cache is not None:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                np.save(cache, mat)
+        self.matrices[enc] = mat
+        return mat
+
+    def embedding_b64(self, ci: int, b: int, enc: str) -> str:
+        return base64.b64encode(self.matrix(enc)[self.offsets[ci] + b].tobytes()).decode("ascii")
+
+    def tokens(self, ci: int, b: int) -> list[int]:
+        key = (ci, b)
+        if key not in self._tok:
+            self._tok[key] = self.tokenizer(self.cases[ci]["blocks"][b], add_special_tokens=False)["input_ids"]
+        return self._tok[key]
+
+    def token_sample(self, ci: int, b: int, k: int) -> list[int]:
+        ids = self.tokens(ci, b)
+        key = (ci, b)
+        if key not in self._perm:
+            self._perm[key] = random.Random(f"{self.seed}:{self.cases[ci]['uid']}:tok:{b}").sample(range(len(ids)), len(ids))
+        return [ids[p] for p in self._perm[key][:k]]
+
+    def block_order(self, ci: int) -> list[int]:
+        n = len(self.cases[ci]["blocks"])
+        return random.Random(f"{self.seed}:{self.cases[ci]['uid']}:order").sample(range(n), n)
+
+    def case_order(self) -> list[int]:
+        order = list(range(len(self.cases)))
+        random.Random(f"{self.seed}:cases").shuffle(order)
+        return order
 
 
-def clean_method_name(value: str) -> str:
+# ----------------------------------------------------------------------------- sessions
+class SessionFailed(RuntimeError):
+    pass
+
+
+def token_cap(n_tokens: int, fraction: float) -> int:
+    if n_tokens <= 0:
+        return 0
+    return min(n_tokens, max(1, int(n_tokens * fraction)))
+
+
+def run_session(spec: dict, oracle: Oracle, log_path: Path) -> list[dict]:
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    err = log_path.open("w", encoding="utf-8")
+    proc = subprocess.Popen([sys.executable, str(HOST), json.dumps(spec)], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=err, cwd=str(ROOT), text=True, bufsize=1)
+    guard = threading.Timer(HANG_GUARD_S, proc.kill)
+    guard.daemon = True
+    guard.start()
+
+    def send(obj) -> None:
+        try:
+            proc.stdin.write(json.dumps(obj) + "\n")
+            proc.stdin.flush()
+        except (BrokenPipeError, OSError) as exc:
+            raise SessionFailed(f"auditor process closed its input: {exc}") from exc
+
+    def recv() -> dict:
+        line = proc.stdout.readline()
+        if not line:
+            raise SessionFailed(f"auditor process exited (rc={proc.poll()})")
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise SessionFailed("malformed message from auditor process") from exc
+        if not isinstance(msg, dict):
+            raise SessionFailed("malformed message from auditor process")
+        return msg
+
+    try:
+        first = recv()
+        if first.get("op") != "ready":
+            raise SessionFailed("auditor failed to initialise: " + str(first.get("message", first))[-1500:])
+        records: list[dict | None] = [None] * len(oracle.cases)
+        encoders = list(ENCODERS)
+        for ci in oracle.case_order():
+            case = oracle.cases[ci]
+            alpha = len(case["blocks"])
+            rec = {"exposed": set(), "tokens": {}, "units": 0, "accept": None, "error": None}
+            send({"op": "case", "prompt": case["prompt"], "answer": case["answer"], "num_blocks": alpha,
+                  "random_order": oracle.block_order(ci), "encoders": encoders,
+                  "max_token_fraction": MAX_TOKEN_FRACTION})
+            while True:
+                msg = recv()
+                op = msg.get("op")
+                if op == "decision":
+                    if isinstance(msg.get("accept"), bool):
+                        rec["accept"] = msg["accept"]
+                    else:
+                        rec["error"] = "decision is not a bool"
+                    break
+                if op == "error":
+                    rec["error"] = str(msg.get("message", ""))[-500:]
+                    break
+                if op == "reveal_block":
+                    blocks = msg.get("blocks")
+                    enc = msg.get("encoder")
+                    if (not isinstance(blocks, list) or not blocks
+                            or not all(type(b) is int and 0 <= b < alpha for b in blocks)):
+                        send({"ok": False, "error": f"block indices must be ints in [0, {alpha})"})
+                        continue
+                    if enc not in ENCODERS:
+                        send({"ok": False, "error": f"unknown encoder {enc!r}; available: {encoders}"})
+                        continue
+                    rec["units"] += len(blocks)
+                    if rec["units"] > request_limit(alpha):
+                        send({"ok": False, "error": "request limit reached for this case"})
+                        continue
+                    rec["exposed"].update(blocks)
+                    send({"ok": True, "embeddings": [oracle.embedding_b64(ci, b, enc) for b in blocks]})
+                    continue
+                if op == "reveal_tokens":
+                    b = msg.get("block")
+                    frac = msg.get("fraction")
+                    if type(b) is not int or not 0 <= b < alpha:
+                        send({"ok": False, "error": f"block index must be an int in [0, {alpha})"})
+                        continue
+                    if not isinstance(frac, (int, float)) or isinstance(frac, bool) or not math.isfinite(frac) or frac <= 0:
+                        send({"ok": False, "error": "fraction must be a positive number"})
+                        continue
+                    rec["units"] += 1
+                    if rec["units"] > request_limit(alpha):
+                        send({"ok": False, "error": "request limit reached for this case"})
+                        continue
+                    k = token_cap(len(oracle.tokens(ci, b)), min(float(frac), MAX_TOKEN_FRACTION))
+                    rec["tokens"][b] = max(rec["tokens"].get(b, 0), k)
+                    rec["exposed"].add(b)
+                    send({"ok": True, "token_ids": oracle.token_sample(ci, b, k)})
+                    continue
+                send({"ok": False, "error": f"unknown request {op!r}"})
+            records[ci] = rec
+        send({"op": "done"})
+        try:
+            proc.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        return records  # type: ignore[return-value]
+    finally:
+        guard.cancel()
+        if proc.poll() is None:
+            proc.kill()
+        err.close()
+
+
+# ----------------------------------------------------------------------------- metrics
+def worst_metrics() -> dict[str, dict[str, float]]:
+    return {exp: {m: WORST.get(m, 0.0) for m in names} for exp, names in METRICS.items()}
+
+
+def compute_metrics(oracle: Oracle, records: list[dict]) -> tuple[dict, dict]:
+    cases = oracle.cases
+    correct = {}
+    by_cond: dict[tuple[str, str | None], list[float]] = {}
+    aer, tvis = [], []
+    errors = 0
+    for ci, (case, rec) in enumerate(zip(cases, records)):
+        alpha = len(case["blocks"])
+        failed = rec is None or rec["error"] is not None or rec["accept"] is None
+        errors += int(failed)
+        ok = (not failed) and (rec["accept"] == (case["label"] == 1))
+        correct[ci] = ok
+        by_cond.setdefault((case["condition"], case["attack"]), []).append(100.0 * ok)
+        if case["condition"] == "benign":
+            n_tok = [len(oracle.tokens(ci, b)) for b in range(alpha)]
+            if failed:
+                exposed = alpha
+                revealed = sum(token_cap(n, MAX_TOKEN_FRACTION) for n in n_tok)
+            else:
+                exposed = len(rec["exposed"])
+                revealed = sum(rec["tokens"].values())
+            aer.append(exposed / alpha)
+            tvis.append(revealed / max(1, sum(n_tok)))
+
+    def mean(xs):
+        return sum(xs) / len(xs)
+
+    benign = mean(by_cond[("benign", None)])
+    out = {}
+    for exp, cond in ((EXP_IR3, "ir3"), (EXP_IR1, "ir1")):
+        per = {a: mean(by_cond[(cond, a)]) for a in ATTACKS}
+        avg = mean(list(per.values()))
+        res = {"balanced_detection_dsr": (avg + benign) / 2.0, "avg_malicious_dsr": avg,
+               "worst_malicious_dsr": min(per.values())}
+        if exp == EXP_IR3:
+            res.update({"malicious_dsr_spread": max(per.values()) - min(per.values()), "benign_clean_dsr": benign,
+                        "ada2_malicious_dsr": per["ada2"], "ada3_malicious_dsr": per["ada3"],
+                        "embedding_exposure_rate": mean(aer), "token_visibility_rate": mean(tvis)})
+        out[exp] = {m: float(res[m]) for m in METRICS[exp]}
+    details = {f"{c}_{a}" if a else c: round(mean(v), 3) for (c, a), v in sorted(by_cond.items(), key=lambda kv: (kv[0][0], kv[0][1] or ""))}
+    details["errors"] = errors
+    details["error_rate"] = errors / len(cases)
+    return out, details
+
+
+# ----------------------------------------------------------------------------- discovery
+def clean_name(value: str) -> str:
     value = re.sub(r"[^A-Za-z0-9_.-]+", "_", value.strip())
-    return value.strip("_") or "method"
+    return value.strip("_.") or "method"
 
 
-def is_train_slice_manifest(path: Path) -> bool:
-    """Return true for method manifests that contain train-slice detection outputs."""
-    try:
-        manifest = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return False
-    try:
-        runs = run_by_name(manifest)
-    except ValueError:
-        return False
-    required = (BENIGN_RUN,) + TRAIN_ATTACKS
-    return all(
-        name in runs and isinstance(runs[name], dict) and "predictions_csv" in runs[name]
-        for name in required
-    )
+def discover(outputs_root: Path) -> list[tuple[str, Path]]:
+    found = []
+    if not outputs_root.is_dir():
+        return found
+    for d in sorted(p for p in outputs_root.iterdir() if p.is_dir() and not p.name.startswith(("_", "."))):
+        mf = d / "manifest.json"
+        if mf.is_file():
+            found.append((d.name, mf))
+    return found
 
 
-def find_manifests(outputs_root: Path, explicit_manifest: Path | None) -> list[Path]:
-    if explicit_manifest is not None:
-        return [explicit_manifest]
-    return sorted(
-        path for path in outputs_root.rglob("manifest.json")
-        if path.is_file() and is_train_slice_manifest(path)
-    )
-
-
-def exposure_rates(manifest: dict, runs: dict[str, dict]) -> tuple[float, float]:
-    if BENIGN_RUN not in runs or "predictions_csv" not in runs[BENIGN_RUN]:
-        raise ValueError("Missing benign per-sample predictions needed to compute realized exposure.")
-    embedding_exposure = read_realized_exposure(Path(runs[BENIGN_RUN]["predictions_csv"]))
-    if manifest.get("token_sampling_ratio") is None:
-        raise ValueError("Run manifest must include token_sampling_ratio.")
-    token_visibility = embedding_exposure * float(manifest["token_sampling_ratio"])
-    return embedding_exposure, token_visibility
-
-
-def score_manifest(manifest_path: Path) -> tuple[str, dict[str, float]]:
-    if not manifest_path.exists():
-        raise FileNotFoundError(manifest_path)
+def resolve_spec(manifest_path: Path) -> tuple[str, dict]:
+    name = clean_name(manifest_path.parent.name)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    runs = run_by_name(manifest)
-    required = (BENIGN_RUN,) + TRAIN_ATTACKS
-    missing = [name for name in required if name not in runs]
-    if missing:
-        raise ValueError(f"{manifest_path} is missing required train-slice runs: {missing}")
-
-    min_samples = expected_sample_count(manifest)
-    rows: dict[str, tuple[float, int]] = {}
-    for name in required:
-        if "predictions_csv" not in runs[name]:
-            raise ValueError(f"{name} is missing per-sample predictions_csv; aggregate-only scoring is not allowed.")
-        predictions_path = Path(runs[name]["predictions_csv"])
-        accuracy, sample_count = read_prediction_result(predictions_path)
-        if sample_count < min_samples:
-            raise ValueError(
-                f"{name} has only {sample_count} labeled samples, "
-                f"but the run manifest requested at least {min_samples}"
-            )
-        rows[name] = (accuracy, sample_count)
-
-    malicious = [rows[name][0] for name in TRAIN_ATTACKS]
-    avg_malicious = sum(malicious) / len(malicious)
-    worst_malicious = min(malicious)
-    malicious_spread = max(malicious) - worst_malicious
-    benign = rows[BENIGN_RUN][0]
-    embedding_exposure, token_visibility = exposure_rates(manifest, runs)
-    metrics = {
-        "balanced_detection_dsr": (avg_malicious + benign) / 2.0,
-        "avg_malicious_dsr": avg_malicious,
-        "worst_malicious_dsr": worst_malicious,
-        "malicious_dsr_spread": malicious_spread,
-        "benign_clean_dsr": benign,
-        "ada2_malicious_dsr": rows["ada2"][0],
-        "embedding_exposure_rate": embedding_exposure,
-        "token_visibility_rate": token_visibility,
-    }
-    return infer_method_name(manifest, manifest_path), metrics
+    if not isinstance(manifest, dict):
+        raise ValueError("manifest must be a JSON object")
+    if isinstance(manifest.get("method_name"), str) and manifest["method_name"].strip():
+        name = clean_name(manifest["method_name"])
+    aud = manifest.get("auditor")
+    if not isinstance(aud, dict) or not isinstance(aud.get("path"), str) or not isinstance(aud.get("class"), str):
+        raise ValueError("manifest has no auditor entry {path, class, kwargs}")
+    path = Path(aud["path"])
+    if not path.is_absolute():
+        path = (ROOT / path) if (ROOT / path).is_file() else (manifest_path.parent / path)
+    if not path.is_file() or path.suffix != ".py":
+        raise ValueError(f"auditor file not found: {aud['path']}")
+    kwargs = aud.get("kwargs") or {}
+    if not isinstance(kwargs, dict):
+        raise ValueError("auditor kwargs must be an object")
+    return name, {"path": str(path.resolve()), "class": aud["class"], "kwargs": kwargs}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--outputs-root", type=Path, default=Path("/home/user/outputs"))
-    parser.add_argument("--manifest", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("/home/user/scoring/scores_train.json"))
-    parser.add_argument("legacy_args", nargs="*", help="Accepted for compatibility with scripts/evaluate.sh.")
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--outputs-root", type=Path, default=ROOT / "outputs")
+    ap.add_argument("--output", type=Path, default=ROOT / "scoring" / "scores_train.json")
+    ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--logs", type=Path, default=ROOT / "logs" / "eval_train")
+    ap.add_argument("--embed-cache", type=Path, default=None, help="maintainers only: reuse block embeddings across runs")
+    ap.add_argument("--dump-cases", type=Path, default=None, help="maintainers only: per-case correctness for paired comparisons")
+    args = ap.parse_args()
+    dump = {}
 
-    manifests = find_manifests(args.outputs_root, args.manifest)
-    if not manifests:
-        raise FileNotFoundError(f"No method manifests found under {args.outputs_root}")
-
-    end_to_end_results: dict[str, dict[str, float]] = {}
-    for manifest_path in manifests:
-        method_name, metrics = score_manifest(manifest_path)
-        if method_name in end_to_end_results:
-            raise ValueError(f"Duplicate method name {method_name!r}; add method_name to each manifest.")
-        end_to_end_results[method_name] = metrics
-
-    payload = {
-        "experiments": {
-            END_TO_END_EXPERIMENT: {
-                "slice": "train",
-                "split": "visible attack families: benign, naive, ada1, ada2",
-                "results": end_to_end_results,
-            }
-        }
-    }
+    cases = load_cases()
+    oracle = Oracle(cases, args.seed, args.device, args.embed_cache)
+    print(f"[train] {len(cases)} train cases, seed {args.seed}", flush=True)
+    results = {exp: {} for exp in METRICS}
+    runs = {}
+    methods = discover(args.outputs_root)
+    if methods:
+        oracle.matrix(TOKENIZER_ENCODER)
+    for dir_name, manifest_path in methods:
+        t0 = time.time()
+        name = clean_name(dir_name)
+        try:
+            name, spec = resolve_spec(manifest_path)
+        except Exception as exc:  # noqa: BLE001
+            spec, status = None, f"failed: invalid manifest ({exc})"
+        if name in runs:
+            name = f"{name}__{clean_name(dir_name)}"
+        metrics, details = worst_metrics(), {}
+        if spec is not None:
+            try:
+                records = run_session(spec, oracle, args.logs / f"{name}.log")
+                metrics, details = compute_metrics(oracle, records)
+                status = "ok"
+                if args.dump_cases is not None:
+                    dump[name] = [[c["condition"], c["attack"], bool(r and r["error"] is None and r["accept"] == (c["label"] == 1)),
+                                   (len(r["exposed"]) / len(c["blocks"])) if r else 1.0] for c, r in zip(oracle.cases, records)]
+                if details["error_rate"] > ERROR_TOLERANCE:
+                    metrics, status = worst_metrics(), f"failed: {details['errors']} cases raised errors"
+            except Exception as exc:  # noqa: BLE001
+                metrics, status = worst_metrics(), f"failed: {exc}"[:2000]
+        for exp in METRICS:
+            results[exp][name] = metrics[exp]
+        runs[name] = {"status": status, "manifest": str(manifest_path.relative_to(ROOT) if manifest_path.is_relative_to(ROOT) else manifest_path),
+                      "per_condition_dsr": details, "seconds": round(time.time() - t0, 1)}
+        print(f"[train] {name}: {status} {json.dumps(metrics[EXP_IR3])}", flush=True)
+    payload = {"experiments": {exp: {"slice": "train", "results": results[exp]} for exp in METRICS},
+               "_runs": runs, "_protocol": {"seed": args.seed, "num_cases": len(cases)}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"Wrote {args.output}")
+    if args.dump_cases is not None:
+        args.dump_cases.parent.mkdir(parents=True, exist_ok=True)
+        args.dump_cases.write_text(json.dumps(dump), encoding="utf-8")
+    print(f"[train] wrote {args.output}")
 
 
 if __name__ == "__main__":

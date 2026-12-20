@@ -135,7 +135,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-path", type=Path, required=True)
     parser.add_argument("--model-dir", type=Path, required=True)
-    parser.add_argument("--output-dir", type=Path, default=Path("/home/user/outputs/merkle_quantity"))
+    parser.add_argument("--output-dir", type=Path, default=Path("/home/user/outputs/_merkle_quantity"))
     parser.add_argument("--max-samples", type=int, default=20)
     parser.add_argument("--max-tokens-per-sample", type=int, default=512)
     parser.add_argument("--audit-ratio", type=float, default=0.1)
@@ -207,7 +207,7 @@ def main() -> None:
         "audit_ratio": args.audit_ratio,
         "csv": str(csv_path),
     }
-    manifest_path = args.output_dir / "manifest.json"
+    manifest_path = args.output_dir / "quantity_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"Wrote {csv_path}")
     print(f"Wrote {manifest_path}")

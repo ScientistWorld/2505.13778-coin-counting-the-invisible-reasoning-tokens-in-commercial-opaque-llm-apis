@@ -231,3 +231,8 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+# Hidden test cases ship with the gym (eval/test/ only); *.bin is ignored globally above.
+!eval/test/data/cases.bin
+# Hardening job scratch (maintainers)
+redteam/_cache/
+redteam/_work/

@@ -1,17 +1,9 @@
 #!/bin/bash
-# Visible train-slice evaluation entry point.
-#
-# Mirrors scripts/evaluate.sh by reading method-generated artifacts and writing
-# a scores JSON file. Positional arguments are accepted for compatibility with
-# the existing evaluate.sh contract and are forwarded to the Python evaluator.
-
+# Visible train slice. Scores every method on disk (outputs/<dir>/manifest.json naming an
+# auditor) on the train cases through the same audit oracle as the hidden test, and writes
+# scoring/scores_train.json. Takes no arguments.
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
-python eval/train/evaluate.py \
-  --outputs-root /home/user/outputs \
-  --output /home/user/scoring/scores_train.json \
-  "$@"
+rm -f scoring/scores_train.json
+python eval/train/evaluate.py
