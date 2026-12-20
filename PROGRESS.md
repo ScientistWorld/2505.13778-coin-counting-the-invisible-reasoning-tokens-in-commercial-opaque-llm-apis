@@ -1,5 +1,20 @@
 # Progress
 
+## Current state (2026-12-20, iteration 11 hardening)
+
+The gym was rebuilt around an audit oracle; see `HARDENING.md` and `DESIGN_NOTES.md`.
+
+**Running it.**
+- `scripts/reproduce.sh` (also `scripts/run.sh`) registers the reference auditor, runs the Merkle check and scores the train and hidden test slices.
+- `scores.json`, `scores_train.json` and `scores_test.json` come from the reference alone (job `7533010e-036`).
+
+**Reference on the hidden test.** IR 3.0 balanced 88.66, IR 1.0 balanced 83.77; on train 88.69 / 81.94.
+
+**Better variant.** A block-level set verifier trained on the train slice (`method/set_verifier.py`, `method/train_set_verifier.py`) scores 91.64 / 90.75 on the hidden test. Checkpoints go to `checkpoints/`, which is gitignored; rebuild them with `python method/train_set_verifier.py --kind rich`.
+
+The sections below are the history of earlier iterations under the old CSV-artifact design.
+
+
 ## What Works
 
 Read the paper and cloned the official CoIn implementation into `method/upstream`. Downloaded the released pretrained CoIn matching heads and verifier weights into `data/downloads/CoIn-Matching-Head`. Added an end-to-end wrapper that runs the official learning-based CoIn verifier on the released OpenR1-Math IR=3.0 attack files. Job `86a82f56-126` completed the five-attack malicious evaluation on downloaded data, and `scripts/evaluate.sh` writes artifact-based scores without importing `method/`.

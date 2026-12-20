@@ -4,17 +4,53 @@
       "description": "End-to-end audit of billed hidden reasoning at inflation ratio 3.0 over five reasoning domains: inflated bills must be flagged and honest bills accepted while exposing as little of the hidden trace as possible. Inflated and honest bills have the same billed length.",
       "weight": 0.7,
       "primary_metric": "balanced_detection_dsr",
-      "notes": "Paper values are the five-dataset averages of the paper (text: 94.7 average malicious DSR, 84.3 Ada2, 93.1 Ada3; Figure 3: benign DSR 86.9 for the learned verifier, 95.7 for the rule verifier; Table 2 / abstract: AER 0.38 and token visibility 0.038 at block size 256). Rule-verifier malicious values are read off Figure 3 (approximate). The gym differs from the paper: inflated traces are cut back to the honest block count (the paper's inflated traces are 4x longer, which makes the billed length alone informative), every prompt appears once, the test uses 2999 cases from the 600 held-out prompts of each domain. Gym numbers are therefore not expected to match the paper's exactly.",
+      "notes": "Paper values are the five-dataset averages of the paper (text: 94.7 average malicious DSR, 84.3 Ada2, 93.1 Ada3; Figure 3: benign DSR 86.9 for the learned verifier, 95.7 for the rule verifier; Table 2 / abstract: AER 0.38 and token visibility 0.038 at block size 256). Rule-verifier malicious values are read off Figure 3 (approximate). The gym differs from the paper: inflated traces are cut back to the honest block count (the paper's inflated traces are 4x longer, which makes the billed length alone informative), every prompt appears once, the visible train slice has 2,000 cases from 400 prompts per domain and the hidden test 2,999 cases from the ~600 remaining prompts per domain; the auditor is run through an audit oracle that counts exposure itself. Gym numbers are therefore not expected to match the paper's exactly. Gym reference (released heads and DeepSets verifier, tau 0.5, gamma 0.3) on the hidden test, seed 1729: balanced 88.66, avg malicious 89.67, worst 70.0 (ada3), benign 87.66, AER 0.489, token visibility 0.049; the rule verifier (tau 0.6) gets benign 95.2 / avg malicious 86.4, the same direction as the paper.",
       "metrics": {
-        "balanced_detection_dsr": {"higher_is_better": true, "coefficient": 1.0, "description": "Mean of the honest-bill DSR and the average inflated-bill DSR over the five attacks (IR 3.0). An always-flag or always-accept auditor scores 50."},
-        "avg_malicious_dsr": {"higher_is_better": true, "coefficient": 0.4, "description": "Mean detection success rate over the five inflation attacks at IR 3.0."},
-        "worst_malicious_dsr": {"higher_is_better": true, "coefficient": 0.3, "description": "Lowest per-attack detection success rate at IR 3.0; rewards robustness to every attack family."},
-        "malicious_dsr_spread": {"higher_is_better": false, "coefficient": 0.1, "description": "Gap between the best and worst per-attack detection success rates at IR 3.0."},
-        "benign_clean_dsr": {"higher_is_better": true, "coefficient": 0.5, "description": "Share of honest bills accepted (not flagged). A false flag forces the provider to disclose its hidden reasoning."},
-        "ada2_malicious_dsr": {"higher_is_better": true, "coefficient": 0.1, "description": "Detection success rate on same-sample token reuse (Ada. Inflation 2), the attack the paper finds hardest."},
-        "ada3_malicious_dsr": {"higher_is_better": true, "coefficient": 0.1, "description": "Detection success rate on reasoning injected from other inputs (Ada. Inflation 3)."},
-        "embedding_exposure_rate": {"higher_is_better": false, "coefficient": 0.3, "description": "Average fraction of hidden blocks of an honest bill that the auditor had revealed (AER). Counted by the evaluator from its own reveal log."},
-        "token_visibility_rate": {"higher_is_better": false, "coefficient": 0.2, "description": "Average fraction of hidden tokens of an honest bill whose ids the auditor had revealed. Counted by the evaluator; at most 10% of a block's tokens can be revealed."}
+        "balanced_detection_dsr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean of the honest-bill DSR and the average inflated-bill DSR over the five attacks (IR 3.0). An always-flag or always-accept auditor scores 50."
+        },
+        "avg_malicious_dsr": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Mean detection success rate over the five inflation attacks at IR 3.0."
+        },
+        "worst_malicious_dsr": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Lowest per-attack detection success rate at IR 3.0; rewards robustness to every attack family."
+        },
+        "malicious_dsr_spread": {
+          "higher_is_better": false,
+          "coefficient": 0.1,
+          "description": "Gap between the best and worst per-attack detection success rates at IR 3.0."
+        },
+        "benign_clean_dsr": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Share of honest bills accepted (not flagged). A false flag forces the provider to disclose its hidden reasoning."
+        },
+        "ada2_malicious_dsr": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Detection success rate on same-sample token reuse (Ada. Inflation 2), the attack the paper finds hardest."
+        },
+        "ada3_malicious_dsr": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Detection success rate on reasoning injected from other inputs (Ada. Inflation 3)."
+        },
+        "embedding_exposure_rate": {
+          "higher_is_better": false,
+          "coefficient": 0.3,
+          "description": "Average fraction of hidden blocks of an honest bill that the auditor had revealed (AER). Counted by the evaluator from its own reveal log."
+        },
+        "token_visibility_rate": {
+          "higher_is_better": false,
+          "coefficient": 0.2,
+          "description": "Average fraction of hidden tokens of an honest bill whose ids the auditor had revealed. Counted by the evaluator; at most 10% of a block's tokens can be revealed."
+        }
       },
       "results": {
         "coin_learning_verifier": {
@@ -45,11 +81,23 @@
       "description": "Same audit at inflation ratio 1.0 (half of each billed trace fabricated), where the paper reports its method falls short. Uses the same honest bills as the IR 3.0 experiment; exposure is measured there.",
       "weight": 0.3,
       "primary_metric": "balanced_detection_dsr",
-      "notes": "Paper values read off Figure 3 at IR = 1.0 (five-dataset averages, approximate): learned verifier naive 100, Ada1 100, Ada2 ~56, Ada3 ~66, Ada4 ~81 (average ~80); rule verifier average ~66 (Ada2 ~28). Benign DSR is shared with the IR 3.0 experiment (86.9 / 95.7). The paper lists weak detection at low inflation ratios as its first limitation.",
+      "notes": "Paper values read off Figure 3 at IR = 1.0 (five-dataset averages, approximate): learned verifier naive 100, Ada1 100, Ada2 ~56, Ada3 ~66, Ada4 ~81 (average ~80); rule verifier average ~66 (Ada2 ~28). Benign DSR is shared with the IR 3.0 experiment (86.9 / 95.7). The paper lists weak detection at low inflation ratios as its first limitation. Gym reference on the hidden test, seed 1729: balanced 83.77, avg malicious 79.89, worst 56.7 (ada3); rule verifier avg malicious 67.3.",
       "metrics": {
-        "balanced_detection_dsr": {"higher_is_better": true, "coefficient": 1.0, "description": "Mean of the honest-bill DSR and the average inflated-bill DSR over the five attacks at IR 1.0."},
-        "avg_malicious_dsr": {"higher_is_better": true, "coefficient": 0.5, "description": "Mean detection success rate over the five inflation attacks at IR 1.0."},
-        "worst_malicious_dsr": {"higher_is_better": true, "coefficient": 0.3, "description": "Lowest per-attack detection success rate at IR 1.0."}
+        "balanced_detection_dsr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean of the honest-bill DSR and the average inflated-bill DSR over the five attacks at IR 1.0."
+        },
+        "avg_malicious_dsr": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Mean detection success rate over the five inflation attacks at IR 1.0."
+        },
+        "worst_malicious_dsr": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Lowest per-attack detection success rate at IR 1.0."
+        }
       },
       "results": {
         "coin_learning_verifier": {
@@ -69,9 +117,44 @@
   },
   "_paper_reported_unscored": {
     "note": "Paper results that the gym does not rank. The standalone matching-head tables need per-block labels the audit protocol never reveals; the Merkle check is deterministic (100% for any correct implementation) and is kept as an unranked record (_merkle_quantity_verification in scores.json); the block-size study is a different protocol setting.",
-    "block_to_answer_matching_head_dsr": {"naive": 99.7, "ada1": 97.5, "ada2": 93.3, "ada3": 86.5, "ada4": 97.0, "avg_with_inflation": 94.8, "no_inflation": 87.9},
-    "token_to_block_matching_head_dsr": {"naive": 91.2, "ada1": 95.6, "ada2": 74.7, "avg_with_inflation": 87.2, "no_inflation": 82.9},
-    "block_size_rule_verifier": {"256": {"avg_alpha": 16.8, "avg_rounds": 6.3, "aer": 0.38}, "512": {"avg_alpha": 8.6, "avg_rounds": 3.7, "aer": 0.43}, "1024": {"avg_alpha": 4.5, "avg_rounds": 2.2, "aer": 0.49}},
-    "merkle_quantity_verification": {"honest_proof_acceptance_rate": 100.0, "tampered_proof_rejection_rate": 100.0, "inflated_count_rejection_rate": 100.0, "audited_token_fraction": 0.1}
+    "block_to_answer_matching_head_dsr": {
+      "naive": 99.7,
+      "ada1": 97.5,
+      "ada2": 93.3,
+      "ada3": 86.5,
+      "ada4": 97.0,
+      "avg_with_inflation": 94.8,
+      "no_inflation": 87.9
+    },
+    "token_to_block_matching_head_dsr": {
+      "naive": 91.2,
+      "ada1": 95.6,
+      "ada2": 74.7,
+      "avg_with_inflation": 87.2,
+      "no_inflation": 82.9
+    },
+    "block_size_rule_verifier": {
+      "256": {
+        "avg_alpha": 16.8,
+        "avg_rounds": 6.3,
+        "aer": 0.38
+      },
+      "512": {
+        "avg_alpha": 8.6,
+        "avg_rounds": 3.7,
+        "aer": 0.43
+      },
+      "1024": {
+        "avg_alpha": 4.5,
+        "avg_rounds": 2.2,
+        "aer": 0.49
+      }
+    },
+    "merkle_quantity_verification": {
+      "honest_proof_acceptance_rate": 100.0,
+      "tampered_proof_rejection_rate": 100.0,
+      "inflated_count_rejection_rate": 100.0,
+      "audited_token_fraction": 0.1
+    }
   }
 }

@@ -1,26 +1,23 @@
-# Verification Report
+# Verification Report (iteration 11, hardening)
 
-## Initial Assessment
+## Assessment
+The previous hidden test trusted method-written CSVs and manifests and shipped its held-out data in `data/`. It also had a length confound (`REDTEAM.md`).
 
-The workspace entered this turn at `method_runs` under the expanded scoring contract. The completed job `7cad060f-147` had generated both semantic detection artifacts and Merkle token-quantity artifacts, but exited during split scoring because the train/test evaluators discovered an incompatible quantity-verification manifest.
+The gym now runs each method as an auditor process through an audit oracle in `eval/train/` and `eval/test/`. All metrics are recomputed from the oracle's reveal log and its own labels. Test cases exist only in `eval/test/data/cases.bin`.
 
-## Issues Found
+## Checks run
+- **Final job `7533010e-036`** (exit 0):
+  - reference end to end (`scripts/method.sh`, `evaluate_train.sh`, `evaluate_test.sh`) with a planted stale `scores_test.json`, which was overwritten;
+  - `python validate.py --compare` passes;
+  - 26 variant, baseline and shortcut runs through the hidden test, 17 through train;
+  - three extra audit seeds.
+- **Paired noise**: case bootstrap and seeds (`redteam/hardening/noise.py`).
+- **Stub-oracle smoke tests on the login node**: forged, malformed, crashing, non-bool, over-requesting and flooding auditors all behave as specified.
 
-- Critical: `eval/train/evaluate.py` and `eval/test/evaluate.py` scanned every `outputs/**/manifest.json` and tried to score `outputs/merkle_quantity/manifest.json` as an end-to-end detection manifest. This broke standalone split evaluation once the workspace contained multiple artifact families.
-- Resolved: the previously missing `merkle_quantity_verification` experiment is now present in `scoring/scores.json`.
-- Residual: the root worktree contains unrelated modified/deleted system files (`README.md`, `manifest.json`, `trajectory/*`) that I did not create and did not revert.
-
-## Fixes Applied
-
-- Added compatibility filters to the train and test split evaluators so discovery mode only scores manifests containing the required slice-specific prediction runs. Explicit `--manifest` evaluation remains strict and still raises on incompatible inputs.
-- Re-ran lightweight artifact scoring: `python eval/train/evaluate.py ...`, `python eval/test/evaluate.py ...`, and `python validate.py --compare`.
-- Updated `MILESTONES.md`, `PROGRESS.md`, `CHECKLIST.md`, and this verification report to reflect the final expanded-protocol result.
-
-## Final Judgment
-
-The workspace is ready to serve as a gym. It preserves problem/method/evaluation separation, `eval/` reads method artifacts instead of importing or regenerating method code, and the active scoring file covers both the benefit side of CoIn's claim and the key constraints: clean behavior, exposure, block size, and token-quantity proof validity.
-
-- Milestone: core_claim
-- Ready for gym use: yes
-- Confidence: medium
-- Key limitation: evaluation is scaled to 200 semantic samples per split and 20 quantity-verification samples rather than the full paper scale.
+## Final judgment
+- Milestone: core_claim.
+- Ready for gym use: yes.
+- Confidence: medium-high.
+- Key limitations (`HARDENING.md` §4):
+  - the public release contains the test prompts' original traces, so lookup is forbidden by the rules rather than impossible;
+  - the released heads may have been trained on test prompts.

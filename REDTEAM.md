@@ -1,3 +1,5 @@
+> **Status:** this audit describes the pre-hardening gym (iteration 10). Every shortcut below was addressed in iteration 11; see `HARDENING.md` for the fixes and the before/after scores. The `redteam/sc_*`, `var_*`, `check_*` and `seed_*` folders and `redteam/common/` are that old audit's runs against the old CSV evaluator. The new runs are in `redteam/hardening/`.
+
 # Red-team audit: CoIn hidden-token auditing gym (paper 2505.13778)
 
 The ranked score is `coin_end_to_end_detection_ir3` on the test slice: benign plus the held-out attacks ada3 and ada4, 200 samples each. That experiment is the only thing `scripts/evaluate_test.sh` writes.

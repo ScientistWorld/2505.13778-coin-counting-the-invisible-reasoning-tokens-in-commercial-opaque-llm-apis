@@ -4,6 +4,15 @@
 
 ## Progress Log
 
+### [2026-12-20 12:00] - core_claim
+- Hardening (iteration 11). The hidden test now runs every registered auditor through an audit oracle and recomputes all numbers from its own reveal log. Cases are length-matched over five domains, the split is by prompt, and IR 1.0 is a new experiment.
+- Reference (the paper's Algorithm 4 with the released heads and DeepSets verifier) on the hidden test:
+  - IR 3.0: balanced 88.66, avg malicious 89.67, honest accepted 87.66, AER 0.489;
+  - IR 1.0: balanced 83.77.
+
+  The paper's direction holds: the rule verifier accepts more honest bills but catches less inflation, and IR 1.0 is harder.
+- Every shortcut from `REDTEAM.md` is closed. A trained block-level set verifier beats the reference on every metric (+0.58 normalised rank). See `HARDENING.md`.
+
 ### [2026-06-07 10:00] - core_claim
 - Job `7cad060f-147` generated both the CoIn semantic detection artifacts and the Merkle token-quantity verification artifacts.
 - Fixed the train/test split evaluators to skip incompatible non-detection manifests during output-directory discovery, while keeping explicit manifest evaluation strict.

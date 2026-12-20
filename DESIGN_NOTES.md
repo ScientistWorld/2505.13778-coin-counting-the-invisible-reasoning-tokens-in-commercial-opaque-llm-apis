@@ -1,21 +1,24 @@
-# Train/Test Evaluation Design Notes
+# Train/Test Evaluation Design Notes (iteration 11)
 
-## Checked
-- Read `eval/train/evaluate.py` and `eval/test/evaluate.py` side by side. The train wrapper calls `eval/train/`, the test wrapper calls `eval/test/`, and the outputs are `scoring/scores_train.json` and `scoring/scores_test.json`.
-- Confirmed both slices read method-produced manifests and CSV artifacts under `outputs/` rather than importing or re-running `method/`.
-- Confirmed there are no hardcoded method-name defaults in `scripts/evaluate_train.sh` or `scripts/evaluate_test.sh`; methods are discovered from manifests.
-- Confirmed train/test score stubs do not exist.
-- Ran static checks only: `bash -n` on both wrappers, JSON parsing for `scoring/reference.json`, AST parsing for both Python evaluators, and `python validate.py --reference-only`.
+## Interface
+- A method is an auditor registered by `outputs/<dir>/manifest.json` (`{"method_name", "auditor": {"path", "class", "kwargs"}}`).
+- `eval/train/evaluate.py` and `eval/test/evaluate.py` discover every such manifest and skip directories starting with `_` or `.`.
+- Each auditor runs in its own process (`auditor_host.py`) and talks to the evaluator over JSON lines. The evaluator plays the audit oracle and keeps the reveal log, the labels and the metrics.
+- Train and test hold separate copies of the oracle and host and share no code. `eval/` never imports `method/`.
 
-## Changed
-- Added `worst_malicious_dsr` to both train and test evaluators. This rewards methods that work across every attack family in the slice instead of only improving the average.
-- Added `malicious_dsr_spread` to both train and test evaluators. This penalizes brittle methods with a large best-vs-worst attack-family gap.
-- Added matching metric definitions to `scoring/reference.json` with nonzero coefficients so the split has common robustness signals on visible and held-out attack families.
-- Reduced the coefficients of the slice-specific `ada2_malicious_dsr` and `ada3_malicious_dsr` metrics so the generic cross-family robustness metrics carry more of the anti-shortcut weight.
-- Added the required `description` field to every metric entry in `scoring/reference.json`.
+## Cases
+- Five domains, five attacks, IR 3.0 and 1.0, block size 256.
+- Split by prompt: 400 train prompts per domain (`data/split_train_keys.json`), the rest test.
+- One case per prompt per slice. Inflated cases are length-matched to the honest block count (`data/coin_data.length_match`; the test builder keeps its own copy).
+- The release files sample prompts with replacement, so conditions are assigned with coverage in mind (an inflated slot needs the prompt in that file).
+- Train: 2,000 cases. Test: 2,999 (one OpenR1 prompt has an empty trace).
 
-## Runtime Concerns For Next Iteration
-- The held-out split depends on the method run having produced `benign`, `ada3`, and `ada4` CSV entries in the manifest. The current pipeline appears to generate all five malicious attack families plus benign, but the runner should confirm this after an actual job.
-- Train and test reuse the same benign artifact. That is intentional as a clean-behavior constraint, but it means the train/test gap mainly probes attack-family overfit rather than benign-distribution overfit.
-- The new robustness metrics are computed from aggregate per-family CSV accuracies. They sharpen family-level shortcut detection but cannot catch within-family memorization unless future artifacts expose per-example outputs.
-- `reference.json` still contains paper-reported standalone matching-head experiments that the train/test split does not actively score. This pass did not remove or reweight those broader reproduction entries; the train/test wrappers focus on the end-to-end artifact interface.
+## Scoring rules
+- Exposure counts a block once, whether its embedding or its tokens were revealed. The token cap is `max(1, int(n * 0.1))` per block. Each case has a request limit of 4·α+32 units.
+- An erroring case counts as wrong with full exposure. More than 2% erroring cases, an init failure or process death fails the run, with the worst value in every metric of both experiments.
+- `scores_*.json` are deleted before evaluation.
+- Single audit pass with fixed audit seeds (train 7, test 1729). Several passes would let an auditor carry revealed blocks between passes of the same bill.
+- No wall-clock limits; there is only a 5-hour hang guard.
+
+## Known residuals
+See `HARDENING.md` §4: public-data lookup, filesystem access to `eval/test/`, cross-run memory, a weak token-count side channel, and released heads possibly trained on test prompts.

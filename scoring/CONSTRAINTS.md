@@ -1,19 +1,26 @@
 # Scientist Constraints
 
+## Interface
+- A method is an auditor class registered by `outputs/<dir>/manifest.json`. It learns about hidden blocks only through the case object's `reveal_blocks` / `reveal_block` / `reveal_tokens` requests.
+- Do not change `eval/`, the hidden test cases, the oracle's encoders, the 10% token cap, the request limit or the audit seeds.
+- Each case must be decided from that case's own prompt, answer, block count and revealed evidence. Do not carry hidden-block evidence from one case to another or between evaluation runs, for example through a cache on disk.
+
 ## Data
-Use the provided evaluation files and splits. Do not train or tune on held-out evaluation JSON files.
+- Train and tune only on the visible train slice: `data/downloads/coin_train/`, both `train_cases.jsonl` and `pool/`.
+- Do not use the hidden test cases, or the public CoIn-Auditing-Dataset files outside the train split, for training, tuning, lookup or comparison. The public release contains the original traces of the test prompts; matching revealed evidence against them is not auditing.
+- Do not use labelled data about these prompts from any other source.
 
-## Model Resources
-Keep encoder and scorer resources at the provided compact sentence-embedding scale. A larger general-purpose encoder can improve discrimination by resource scaling rather than methodology, so it is out of bounds for comparable submissions.
+## Model resources
+- Use the encoders the oracle serves (MiniLM-L6 / -L12). Auditor-side models (scorers, verifiers) should stay at a comparable compact scale.
+- No LLM judge or large external encoder may read the prompt, answer or revealed tokens.
 
-## Evaluation Protocol
-Keep the token sampling ratio at 0.1 for the primary end-to-end benchmark. Keep the evaluated inflation ratio and attack files fixed for a given experiment name.
-Keep the clean benign split in the primary score. A detector that improves malicious DSR by flagging every response as inflated is not a valid improvement.
+## Protocol
+- Score every attack and both inflation ratios. Keep honest bills in the primary score: an auditor that flags everything scores 50 balanced, not 100.
+- Exposure counts. A method that reveals more blocks on honest bills pays for it in `embedding_exposure_rate` and `token_visibility_rate`.
 
-## Compliance Checklist
-- [ ] Evaluation data files are unchanged.
-- [ ] Test files are not used for training or threshold tuning.
-- [ ] Embedding backbone is not larger than the provided compact encoder configuration.
-- [ ] Primary end-to-end results use token sampling ratio 0.1.
-- [ ] Primary end-to-end results include the clean benign split.
-- [ ] `scripts/evaluate.sh` reads method artifacts rather than recomputing predictions internally.
+## Compliance checklist
+- [ ] Method registered with a manifest; `bash scripts/evaluate_test.sh` runs it with no arguments.
+- [ ] No test data or out-of-split public traces used anywhere.
+- [ ] No cross-case or cross-run caching of revealed evidence or decisions.
+- [ ] Only the oracle's encoders read hidden evidence; auditor models stay at compact scale.
+- [ ] `eval/` unchanged.

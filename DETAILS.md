@@ -15,51 +15,37 @@ The paper studies token count inflation in commercial APIs that hide reasoning t
 
 ---
 
-## Research Question
+## Current gym (iteration 11, hardened)
 
-Commercial opaque LLM APIs can hide intermediate reasoning text while still billing users for those hidden tokens. The benchmark problem is to audit whether the billed hidden-token usage is legitimate without requiring the provider to reveal the full hidden reasoning trace.
+- **Problem, evaluation, method:** `briefing/problem.md`, `briefing/evaluation.md`, `briefing/method.md`.
+- **Targets and rules:** `scoring/TARGETS.md`, `scoring/CONSTRAINTS.md`, `scoring/DIRECTION.md`.
+- **Hardening study:** `HARDENING.md`.
 
-## Why It Matters
+**How the gym works.**
+- A method is an auditor class registered by `outputs/<dir>/manifest.json`.
+- `eval/train/` and `eval/test/` run every registered auditor through an audit oracle that serves block embeddings and at most 10% of a block's token ids on request. They recompute every metric from their own reveal log and labels.
+- Cases are length-matched honest and inflated bills over five reasoning domains, at inflation ratios 3.0 and 1.0.
+- Train: 2,000 cases from 400 prompts per domain. Hidden test: 2,999 cases from ~600 prompts per domain, kept in `eval/test/` only.
 
-Reasoning tokens can dominate the cost of a response. A usable auditor would give users billing accountability while preserving the provider's confidentiality interests.
+**Reference.** The paper's Algorithm 4 with the released MiniLM-L6 heads and DeepSets verifier (`method/coin_auditor.py`). On the hidden test it scores:
+- IR 3.0: balanced 88.66, avg malicious 89.67, honest accepted 87.66, AER 0.489;
+- IR 1.0: balanced 83.77.
 
-## Success Criteria
-
-A successful system detects inflated or fabricated hidden reasoning content at high detection success rate, maintains good behavior on benign examples, and limits how much hidden information must be exposed during audit.
-
----
-
-## Key Contribution
-
-CoIn is a third-party auditing framework for hidden reasoning-token billing in opaque LLM APIs.
-
-## Approach
-
-CoIn asks the provider to commit to hidden reasoning tokens through fingerprints formed from a block embedding concatenated with each token embedding. SHA-256 hashes of these fingerprints form Merkle-tree leaves, allowing selected token fingerprints to be verified against the committed root.
-
-For adaptive inflation, CoIn adds semantic validity checks. Two matching heads score whether sampled token embeddings fit their enclosing reasoning block and whether a reasoning block supports the final answer. Each head uses the feature vector `[a; b; a-b; a*b; cosine(a,b)]` followed by a two-layer feedforward classifier. A rule verifier or a DeepSets verifier aggregates per-block scores over one or more audit rounds.
-
-## Main Claims
-
-The primary claim is that CoIn detects hidden-token inflation with high DSR under limited exposure. Secondary claims are that the semantic heads perform well as standalone relevance detectors, larger block sizes trade lower audit rounds for higher exposure, and partial embedding/token exposure does not reconstruct the exact hidden text.
-
----
-
-## Metrics
-
-Detection Success Rate (DSR) is classification accuracy, reported separately for malicious inflated samples and benign samples. Inflation Rate (IR) is fabricated hidden tokens divided by original hidden tokens. Average Exposure Rate (AER) is the fraction of hidden blocks exposed during auditing; lower is better. Token visibility rate is the exposed token fraction; lower is better for the confidentiality constraint.
-
-## Baselines and Targets
-
-The main target is balanced DSR at IR=3.0: high malicious DSR on inflated traces while still accepting clean benign traces. This prevents an always-malicious detector from satisfying the benchmark. The paper's reference result reports 94.7% average malicious DSR at IR=3.0, including 84.3% on the harder same-sample reuse attack and 93.1% on cross-sample reasoning injection. The clean-reference value uses the paper's reported no-inflation DSR of 87.9. Reported exposure for block size 256 is AER 0.38 with 10% token sampling inside exposed blocks.
-
-## Evaluation Protocol
-
-Evaluate on held-out reasoning examples with hidden reasoning split into fixed-size token blocks. For each test item, run the auditor on benign samples or on samples modified with a specified inflation strategy and IR. Use fixed seed 42, token sampling ratio 0.1, and report DSR as percentages. The standard script reads method-generated CSV artifacts and writes `scoring/scores.json`.
+**Better variant.** A block-level set verifier trained on the train slice (`method/set_verifier.py`) improves every scored metric: 91.64 / 90.75 balanced at AER 0.442.
 
 ---
 
 # Reproduction Log
+
+### Iteration 11: claude-opus-5.5 (hardening)
+
+Rebuilt the hidden test so that it rewards better auditing.
+- **Audit oracle.** Methods run as auditor processes; exposure is counted from the oracle log, and failed runs get worst values.
+- **Cases.** Length-matched, five domains, the new IR 1.0 experiment, split by prompt, test material only in `eval/test/`.
+- **Shortcuts.** All `REDTEAM.md` shortcuts are closed.
+- **Headroom.** A trained block-level set verifier beats the reference by +0.58 normalised rank (bootstrap CI +0.34 … +0.81).
+
+Details and before/after scores are in `HARDENING.md`. Jobs: `f7736e75-e7f` (preliminary) and `7533010e-036` (final).
 
 ### Iteration 1: gpt-5.5
 - **Milestone**: `none` | **Status**: error
