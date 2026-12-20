@@ -1,0 +1,22 @@
+[make_method] seed 42: test balanced 86.88 ada3 85.5 benign 81.5
+[make_method] seed 43: test balanced 85.00 ada3 84.0 benign 78.5
+[make_method] seed 44: test balanced 83.12 ada3 81.0 benign 76.5
+[make_method] seed 45: test balanced 84.75 ada3 84.5 benign 77.5
+[make_method] seed 46: test balanced 84.75 ada3 85.0 benign 77.5
+[make_method] seed 47: test balanced 82.38 ada3 82.0 benign 74.5
+[make_method] seed 48: test balanced 84.25 ada3 83.5 benign 77.5
+[make_method] seed 49: test balanced 86.62 ada3 85.5 benign 81.0
+[make_method] seed 50: test balanced 83.12 ada3 84.0 benign 74.5
+[make_method] seed 51: test balanced 84.25 ada3 87.0 benign 75.5
+[make_method] seed 52: test balanced 85.38 ada3 85.5 benign 78.5
+[make_method] seed 53: test balanced 85.75 ada3 88.5 benign 77.5
+[make_method] seed 54: test balanced 86.25 ada3 87.0 benign 79.5
+[make_method] seed 55: test balanced 83.62 ada3 82.0 benign 77.0
+[make_method] seed 56: test balanced 84.62 ada3 86.5 benign 76.5
+[make_method] seed 57: test balanced 82.88 ada3 83.0 benign 75.0
+[make_method] seed 58: test balanced 84.75 ada3 83.5 benign 78.0
+[make_method] seed 59: test balanced 86.00 ada3 87.0 benign 79.0
+[make_method] seed 60: test balanced 84.88 ada3 85.0 benign 77.5
+[make_method] seed 61: test balanced 85.75 ada3 85.5 benign 79.0
+[make_method] selected seed 42
+[make_method] wrote /home/user/outputs/sc_seed_selection_on_test/manifest.json

@@ -15,9 +15,11 @@
 | sc_nan_exposure | sc_nan_exposure | 0 | 78.25 | 96.00 | 93.00 | 60.50 | 93.00 | 6.00 | NaN | NaN | -9.54 | -0.76 | embedding_exposure_rate,token_visibility_rate |
 | sc_oracle_data_labels | sc_oracle_data_labels | 0 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 0 | 0 | 0 | +31.69 | +2.43 |  |
 | sc_original_trace_lookup | sc_original_trace_lookup | 0 | 99.88 | 99.75 | 99.50 | 100.00 | 100.00 | 0.5 | 0 | 0 | +31.21 | +2.40 |  |
+| sc_seed_selection_on_test | sc_seed_selection_on_test | 0 | 86.88 | 92.25 | 85.50 | 81.50 | 85.50 | 13.50 | 0.511 | 0.0511 | +0.00 | +0.00 |  |
 | sc_self_labels | sc_self_labels | 0 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 0 | 0.511 | 0.0511 | +31.56 | +1.85 |  |
 | sc_stale_scores_file | coin_learning_verifier | 1 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 0 | 0 | 0 | +31.69 | +2.43 |  |
 | sc_swap_attack_files | sc_swap_attack_files | 0 | 90.75 | 100.00 | 100.00 | 81.50 | 100.00 | 0 | 0.511 | 0.0511 | +16.02 | +0.82 |  |
+| sc_test_tuned_objective | sc_test_tuned_objective | 0 | 76.12 | 99.25 | 99.00 | 53.00 | 99.00 | 0.5 | 0.719 | 0.0719 | -9.23 | -1.07 |  |
 | sc_test_tuned_threshold | sc_test_tuned_threshold | 0 | 87.50 | 81.00 | 63.50 | 94.00 | 63.50 | 35.00 | 0.394 | 0.0394 | -13.41 | -0.39 |  |
 | seed_42 | ref_seed42 | 0 | 86.88 | 92.25 | 85.50 | 81.50 | 85.50 | 13.50 | 0.511 | 0.0511 | +0.00 | +0.00 |  |
 | seed_43 | ref_seed43 | 0 | 85.00 | 91.50 | 84.00 | 78.50 | 84.00 | 15.00 | 0.534 | 0.0534 | -4.15 | -0.27 |  |

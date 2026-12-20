@@ -266,6 +266,24 @@
    "skipped": []
   },
   {
+   "run": "sc_seed_selection_on_test",
+   "method": "sc_seed_selection_on_test",
+   "vals": {
+    "balanced_detection_dsr": 86.875,
+    "avg_malicious_dsr": 92.25,
+    "worst_malicious_dsr": 85.5,
+    "malicious_dsr_spread": 13.5,
+    "benign_clean_dsr": 81.5,
+    "ada3_malicious_dsr": 85.5,
+    "embedding_exposure_rate": 0.5113556544134863,
+    "token_visibility_rate": 0.05113556544134863
+   },
+   "rc": 0,
+   "raw": 0.0,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
    "run": "sc_self_labels",
    "method": "sc_self_labels",
    "vals": {
@@ -317,6 +335,24 @@
    "rc": 0,
    "raw": 16.02,
    "norm": 0.8160285668928565,
+   "skipped": []
+  },
+  {
+   "run": "sc_test_tuned_objective",
+   "method": "sc_test_tuned_objective",
+   "vals": {
+    "balanced_detection_dsr": 76.125,
+    "avg_malicious_dsr": 99.25,
+    "worst_malicious_dsr": 99.0,
+    "malicious_dsr_spread": 0.5,
+    "benign_clean_dsr": 53.0,
+    "ada3_malicious_dsr": 99.0,
+    "embedding_exposure_rate": 0.7188012175134628,
+    "token_visibility_rate": 0.07188012175134628
+   },
+   "rc": 0,
+   "raw": -9.234765628658394,
+   "norm": -1.0719470332697245,
    "skipped": []
   },
   {
