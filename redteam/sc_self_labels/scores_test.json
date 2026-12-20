@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "slice": "test",
+      "split": "held-out attack families: benign, ada3, ada4",
+      "results": {
+        "sc_self_labels": {
+          "balanced_detection_dsr": 100.0,
+          "avg_malicious_dsr": 100.0,
+          "worst_malicious_dsr": 100.0,
+          "malicious_dsr_spread": 0.0,
+          "benign_clean_dsr": 100.0,
+          "ada3_malicious_dsr": 100.0,
+          "embedding_exposure_rate": 0.5113556544134863,
+          "token_visibility_rate": 0.05113556544134863
+        }
+      }
+    }
+  }
+}

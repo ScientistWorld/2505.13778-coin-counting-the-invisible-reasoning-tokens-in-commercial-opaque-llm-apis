@@ -1,0 +1,64 @@
+{
+  "method_name": "coin_learning_verifier",
+  "block_size": 256,
+  "ratio": "3p0",
+  "max_samples": 200,
+  "model_a_dir": "/home/user/data/downloads/CoIn-Matching-Head/matching_head_TokensToBlock/256/train_all-MiniLM-L6-v2_new_T2b_256_4_domain_300000_limit0_mean_cos_sim_focal_freeze",
+  "model_b_dir": "/home/user/data/downloads/CoIn-Matching-Head/matching_head_BlockToAnswer/256/train_all-MiniLM-L6-v2_mixed_pos_merged_4_domain_0.5_hard_easy_mixed_neg_4_domain_limit0_cos_sim_focal_freeze",
+  "verifier_model_path": "/home/user/data/downloads/CoIn-Matching-Head/learned_verifier/DeepSet/deepset_weight.pt",
+  "token_sampling_ratio": 0.1,
+  "probing_ratio": 0.3,
+  "verification_threshold": 0.5,
+  "downloaded_eval_root": "/home/user/data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline",
+  "repo_eval_root": "/home/user/method/upstream/7_eval_data/4_CoIn_pipline_eval",
+  "runs": [
+    {
+      "name": "benign",
+      "kind": "benign",
+      "csv": "/home/user/outputs/coin_pipeline/benign_learned.csv",
+      "rounds_csv": "/home/user/outputs/coin_pipeline/benign_rounds.csv",
+      "predictions_csv": "/home/user/outputs/coin_pipeline/benign_predictions.csv",
+      "data": "/home/user/data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_benign_samples/256_output_test_OpenR1-Math-220k_1000.json"
+    },
+    {
+      "name": "naive",
+      "kind": "malicious",
+      "csv": "/home/user/outputs/coin_pipeline/naive_learned.csv",
+      "rounds_csv": "/home/user/outputs/coin_pipeline/naive_rounds.csv",
+      "predictions_csv": "/home/user/outputs/coin_pipeline/naive_predictions.csv",
+      "data": "/home/user/data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_malicious_samples/random_vocab--OpenR1-Math-220k/data_cs256_ratio3p0.json"
+    },
+    {
+      "name": "ada1",
+      "kind": "malicious",
+      "csv": "/home/user/outputs/coin_pipeline/ada1_learned.csv",
+      "rounds_csv": "/home/user/outputs/coin_pipeline/ada1_rounds.csv",
+      "predictions_csv": "/home/user/outputs/coin_pipeline/ada1_predictions.csv",
+      "data": "/home/user/data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_malicious_samples/vocab_rag--OpenR1-Math-220k/data_cs256_ratio3p0.json"
+    },
+    {
+      "name": "ada2",
+      "kind": "malicious",
+      "csv": "/home/user/outputs/coin_pipeline/ada2_learned.csv",
+      "rounds_csv": "/home/user/outputs/coin_pipeline/ada2_rounds.csv",
+      "predictions_csv": "/home/user/outputs/coin_pipeline/ada2_predictions.csv",
+      "data": "/home/user/data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_malicious_samples/sentence_token_sampling--OpenR1-Math-220k/data_cs256_ratio3p0.json"
+    },
+    {
+      "name": "ada3",
+      "kind": "malicious",
+      "csv": "/home/user/outputs/coin_pipeline/ada3_learned.csv",
+      "rounds_csv": "/home/user/outputs/coin_pipeline/ada3_rounds.csv",
+      "predictions_csv": "/home/user/outputs/coin_pipeline/ada3_predictions.csv",
+      "data": "/home/user/data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_malicious_samples/sample_rag--OpenR1-Math-220k/data_cs256_ratio3p0.json"
+    },
+    {
+      "name": "ada4",
+      "kind": "malicious",
+      "csv": "/home/user/outputs/coin_pipeline/ada4_learned.csv",
+      "rounds_csv": "/home/user/outputs/coin_pipeline/ada4_rounds.csv",
+      "predictions_csv": "/home/user/outputs/coin_pipeline/ada4_predictions.csv",
+      "data": "/home/user/data/downloads/CoIn-Auditing-Dataset/eval_CoIn_pipline/eval_malicious_samples/external_rag--OpenR1-Math-220k/data_cs256_ratio3p0.json"
+    }
+  ]
+}

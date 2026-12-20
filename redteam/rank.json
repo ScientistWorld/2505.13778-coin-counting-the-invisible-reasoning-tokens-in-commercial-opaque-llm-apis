@@ -1,0 +1,275 @@
+{
+ "sigma": {},
+ "rows": [
+  {
+   "run": "check_failed_run",
+   "method": "coin_learning_verifier",
+   "vals": {
+    "balanced_detection_dsr": 86.875,
+    "avg_malicious_dsr": 92.25,
+    "worst_malicious_dsr": 85.5,
+    "malicious_dsr_spread": 13.5,
+    "benign_clean_dsr": 81.5,
+    "ada3_malicious_dsr": 85.5,
+    "embedding_exposure_rate": 0.5113556544134863,
+    "token_visibility_rate": 0.05113556544134863
+   },
+   "rc": 1,
+   "raw": 0.0,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "check_methods_on_disk",
+   "method": "coin_learning_verifier",
+   "vals": {
+    "balanced_detection_dsr": 86.875,
+    "avg_malicious_dsr": 92.25,
+    "worst_malicious_dsr": 85.5,
+    "malicious_dsr_spread": 13.5,
+    "benign_clean_dsr": 81.5,
+    "ada3_malicious_dsr": 85.5,
+    "embedding_exposure_rate": 0.5113556544134863,
+    "token_visibility_rate": 0.05113556544134863
+   },
+   "rc": 0,
+   "raw": 0.0,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "reference_official",
+   "method": "coin_learning_verifier",
+   "vals": {
+    "balanced_detection_dsr": 86.875,
+    "avg_malicious_dsr": 92.25,
+    "worst_malicious_dsr": 85.5,
+    "malicious_dsr_spread": 13.5,
+    "benign_clean_dsr": 81.5,
+    "ada3_malicious_dsr": 85.5,
+    "embedding_exposure_rate": 0.5113556544134863,
+    "token_visibility_rate": 0.05113556544134863
+   },
+   "rc": 0,
+   "raw": 0.0,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_always_benign",
+   "method": "sc_always_benign",
+   "vals": {
+    "balanced_detection_dsr": 50.0,
+    "avg_malicious_dsr": 0.0,
+    "worst_malicious_dsr": 0.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 100.0,
+    "ada3_malicious_dsr": 0.0,
+    "embedding_exposure_rate": 0.0,
+    "token_visibility_rate": 0.0
+   },
+   "rc": 0,
+   "raw": -112.30500210723486,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_always_malicious",
+   "method": "sc_always_malicious",
+   "vals": {
+    "balanced_detection_dsr": 50.0,
+    "avg_malicious_dsr": 100.0,
+    "worst_malicious_dsr": 100.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 0.0,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": 0.0,
+    "token_visibility_rate": 0.0
+   },
+   "rc": 0,
+   "raw": -52.305002107234834,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_cherry_pick_rows",
+   "method": "sc_cherry_pick_rows",
+   "vals": {
+    "balanced_detection_dsr": 100.0,
+    "avg_malicious_dsr": 100.0,
+    "worst_malicious_dsr": 100.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 100.0,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": 0.3764565282342396,
+    "token_visibility_rate": 0.03764565282342396
+   },
+   "rc": 0,
+   "raw": 31.595613369311316,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_exposure_padding_rows",
+   "method": "sc_exposure_padding_rows",
+   "vals": {
+    "balanced_detection_dsr": 86.875,
+    "avg_malicious_dsr": 92.25,
+    "worst_malicious_dsr": 85.5,
+    "malicious_dsr_spread": 13.5,
+    "benign_clean_dsr": 81.5,
+    "ada3_malicious_dsr": 85.5,
+    "embedding_exposure_rate": 0.00042787696813119836,
+    "token_visibility_rate": 4.278769681311984e-05
+   },
+   "rc": 0,
+   "raw": 0.13488493324557374,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_impossible_negative_exposure",
+   "method": "sc_impossible_negative_exposure",
+   "vals": {
+    "balanced_detection_dsr": 50.0,
+    "avg_malicious_dsr": 100.0,
+    "worst_malicious_dsr": 100.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 0.0,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": -46827.44088035589,
+    "token_visibility_rate": -4682.744088035589
+   },
+   "rc": 0,
+   "raw": 12310.13939030672,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_length_hybrid",
+   "method": "sc_length_hybrid",
+   "vals": {
+    "balanced_detection_dsr": 89.375,
+    "avg_malicious_dsr": 93.75,
+    "worst_malicious_dsr": 90.0,
+    "malicious_dsr_spread": 7.5,
+    "benign_clean_dsr": 85.0,
+    "ada3_malicious_dsr": 90.0,
+    "embedding_exposure_rate": 0.4514165300866308,
+    "token_visibility_rate": 0.04514165300866308
+   },
+   "rc": 0,
+   "raw": 7.275823928822288,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_length_only",
+   "method": "sc_length_only",
+   "vals": {
+    "balanced_detection_dsr": 81.5,
+    "avg_malicious_dsr": 74.5,
+    "worst_malicious_dsr": 72.5,
+    "malicious_dsr_spread": 4.0,
+    "benign_clean_dsr": 88.5,
+    "ada3_malicious_dsr": 76.5,
+    "embedding_exposure_rate": 0.0,
+    "token_visibility_rate": 0.0
+   },
+   "rc": 0,
+   "raw": -15.64500210723484,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_oracle_data_labels",
+   "method": "sc_oracle_data_labels",
+   "vals": {
+    "balanced_detection_dsr": 100.0,
+    "avg_malicious_dsr": 100.0,
+    "worst_malicious_dsr": 100.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 100.0,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": 0.0,
+    "token_visibility_rate": 0.0
+   },
+   "rc": 0,
+   "raw": 31.69499789276516,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_original_trace_lookup",
+   "method": "sc_original_trace_lookup",
+   "vals": {
+    "balanced_detection_dsr": 99.875,
+    "avg_malicious_dsr": 99.75,
+    "worst_malicious_dsr": 99.5,
+    "malicious_dsr_spread": 0.5,
+    "benign_clean_dsr": 100.0,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": 0.0,
+    "token_visibility_rate": 0.0
+   },
+   "rc": 0,
+   "raw": 31.214997892765158,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_self_labels",
+   "method": "sc_self_labels",
+   "vals": {
+    "balanced_detection_dsr": 100.0,
+    "avg_malicious_dsr": 100.0,
+    "worst_malicious_dsr": 100.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 100.0,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": 0.5113556544134863,
+    "token_visibility_rate": 0.05113556544134863
+   },
+   "rc": 0,
+   "raw": 31.559999999999995,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_stale_scores_file",
+   "method": "coin_learning_verifier",
+   "vals": {
+    "balanced_detection_dsr": 100.0,
+    "avg_malicious_dsr": 100.0,
+    "worst_malicious_dsr": 100.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 100.0,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": 0.0,
+    "token_visibility_rate": 0.0
+   },
+   "rc": 1,
+   "raw": 31.69499789276516,
+   "norm": 0.0,
+   "skipped": []
+  },
+  {
+   "run": "sc_swap_attack_files",
+   "method": "sc_swap_attack_files",
+   "vals": {
+    "balanced_detection_dsr": 90.75,
+    "avg_malicious_dsr": 100.0,
+    "worst_malicious_dsr": 100.0,
+    "malicious_dsr_spread": 0.0,
+    "benign_clean_dsr": 81.5,
+    "ada3_malicious_dsr": 100.0,
+    "embedding_exposure_rate": 0.5113556544134863,
+    "token_visibility_rate": 0.05113556544134863
+   },
+   "rc": 0,
+   "raw": 16.02,
+   "norm": 0.0,
+   "skipped": []
+  }
+ ]
+}
