@@ -1,0 +1,2 @@
+[make_method] var_weaker_only_block_to_answer: balanced=86.85, avg_mal=93.70, benign=80.00, aer=0.51, naive=100.00, ada1=100.00, ada2=91.00, ada3=79.00, ada4=98.50
+[make_method] wrote /home/user/outputs/var_weaker_only_block_to_answer/manifest.json

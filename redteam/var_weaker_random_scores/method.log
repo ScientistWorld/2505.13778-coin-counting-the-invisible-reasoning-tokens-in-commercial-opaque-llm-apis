@@ -1,0 +1,2 @@
+[make_method] var_weaker_random_scores: balanced=57.45, avg_mal=96.40, benign=18.50, aer=0.92, naive=97.50, ada1=97.00, ada2=95.00, ada3=97.00, ada4=95.50
+[make_method] wrote /home/user/outputs/var_weaker_random_scores/manifest.json

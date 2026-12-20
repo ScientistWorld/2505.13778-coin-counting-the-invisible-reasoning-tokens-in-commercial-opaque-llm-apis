@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "slice": "test",
+      "split": "held-out attack families: benign, ada3, ada4",
+      "results": {
+        "var_better_l12_encoder": {
+          "balanced_detection_dsr": 82.5,
+          "avg_malicious_dsr": 66.5,
+          "worst_malicious_dsr": 39.5,
+          "malicious_dsr_spread": 54.0,
+          "benign_clean_dsr": 98.5,
+          "ada3_malicious_dsr": 39.5,
+          "embedding_exposure_rate": 0.33762584874736595,
+          "token_visibility_rate": 0.033762584874736594
+        }
+      }
+    }
+  }
+}

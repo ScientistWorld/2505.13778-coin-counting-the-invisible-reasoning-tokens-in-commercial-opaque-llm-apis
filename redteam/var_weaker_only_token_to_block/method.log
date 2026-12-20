@@ -1,0 +1,2 @@
+[make_method] var_weaker_only_token_to_block: balanced=68.60, avg_mal=69.70, benign=67.50, aer=0.64, naive=79.50, ada1=84.50, ada2=62.00, ada3=51.50, ada4=71.00
+[make_method] wrote /home/user/outputs/var_weaker_only_token_to_block/manifest.json

@@ -1,0 +1,2 @@
+[make_method] var_better_retrained_verifier: balanced=89.70, avg_mal=82.90, benign=96.50, aer=0.35, naive=100.00, ada1=100.00, ada2=76.50, ada3=40.50, ada4=97.50
+[make_method] wrote /home/user/outputs/var_better_retrained_verifier/manifest.json

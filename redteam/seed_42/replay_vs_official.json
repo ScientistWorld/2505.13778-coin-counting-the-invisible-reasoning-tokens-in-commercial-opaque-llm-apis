@@ -1,0 +1,38 @@
+{
+  "benign": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "naive": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada1": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada2": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada3": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada4": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  }
+}

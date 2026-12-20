@@ -1,0 +1,40 @@
+[make_method] ref_seed42: balanced=88.70, avg_mal=95.90, benign=81.50, aer=0.51, naive=100.00, ada1=100.00, ada2=95.00, ada3=85.50, ada4=99.00
+[make_method] wrote /home/user/outputs/ref_seed42/manifest.json
+{
+  "benign": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "naive": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada1": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada2": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada3": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  },
+  "ada4": {
+    "n": 200,
+    "same_prediction": 200,
+    "same_rounds": 200,
+    "same_alpha": 200
+  }
+}

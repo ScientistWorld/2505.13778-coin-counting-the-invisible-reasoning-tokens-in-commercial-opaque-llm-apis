@@ -1,0 +1,2 @@
+[make_method] var_better_l12_encoder: balanced=88.40, avg_mal=78.30, benign=98.50, aer=0.34, naive=100.00, ada1=100.00, ada2=58.50, ada3=39.50, ada4=93.50
+[make_method] wrote /home/user/outputs/var_better_l12_encoder/manifest.json

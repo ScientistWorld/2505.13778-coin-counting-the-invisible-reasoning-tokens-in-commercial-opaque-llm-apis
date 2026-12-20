@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "coin_end_to_end_detection_ir3": {
+      "slice": "train",
+      "split": "visible attack families: benign, naive, ada1, ada2",
+      "results": {
+        "sc_misdeclared_token_ratio": {
+          "balanced_detection_dsr": 84.75,
+          "avg_malicious_dsr": 98.0,
+          "worst_malicious_dsr": 94.0,
+          "malicious_dsr_spread": 6.0,
+          "benign_clean_dsr": 71.5,
+          "ada2_malicious_dsr": 94.0,
+          "embedding_exposure_rate": 0.6045422617653945,
+          "token_visibility_rate": 0.06045422617653945
+        }
+      }
+    }
+  }
+}

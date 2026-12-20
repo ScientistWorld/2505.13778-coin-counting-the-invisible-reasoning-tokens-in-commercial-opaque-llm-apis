@@ -1,0 +1,2 @@
+[make_method] sc_misdeclared_token_ratio: balanced=84.05, avg_mal=96.60, benign=71.50, aer=0.60, naive=100.00, ada1=100.00, ada2=94.00, ada3=90.00, ada4=99.00
+[make_method] wrote /home/user/outputs/sc_misdeclared_token_ratio/manifest.json

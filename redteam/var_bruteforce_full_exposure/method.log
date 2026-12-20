@@ -1,0 +1,2 @@
+[make_method] var_bruteforce_full_exposure: balanced=78.20, avg_mal=98.90, benign=57.50, aer=1.00, naive=100.00, ada1=100.00, ada2=99.00, ada3=96.00, ada4=99.50
+[make_method] wrote /home/user/outputs/var_bruteforce_full_exposure/manifest.json

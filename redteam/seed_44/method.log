@@ -1,0 +1,2 @@
+[make_method] ref_seed44: balanced=85.75, avg_mal=95.00, benign=76.50, aer=0.54, naive=100.00, ada1=100.00, ada2=95.50, ada3=81.00, ada4=98.50
+[make_method] wrote /home/user/outputs/ref_seed44/manifest.json
